@@ -1,6 +1,6 @@
 
 
-                            FrameDiff v1.11  -  HELP FILE  (20230511)
+                            FrameDiff v1.12  -  HELP FILE  (20261218)
 
 
 GENERAL INFO:
@@ -85,7 +85,7 @@ PARAMETERS:
          Default:  false  (bool)
 
 
-     display -
+     display -   (FrameDiff only)
 
          Controls what, if anything, is drawn on the frames.  Possible settings:
 
@@ -108,7 +108,7 @@ PARAMETERS:
          Default:  0  (int)
 
 
-     thresh -
+     thresh -   (FrameDiff only)
 
          Used by display=2 to determine what blocks to fill.  Is based on the normalized
          (0.0 to 100.0) scale used by tdecimate.
@@ -161,7 +161,7 @@ PARAMETERS:
          Default:  false (bool)
 
 
-      rpos -
+      rpos -   (CFrameDiff only)
 
          Controls whether CFrameDiff returns the metric or the position of the block.  The
          position is returned as a single integer coded as:
@@ -199,6 +199,10 @@ PARAMETERS:
 
 
 CHANGE LIST:
+   v1.12 - (20261218)
+         - FrameDiff: fix "offset" parameter being ignored, "opt" was used as offset
+         - FrameDiff, CFrameDiff: greyscale input forced prevf=false instead of chroma=false
+
    v1.11 - (20230511)
          - Implement #39: CFrameDiff, FrameDiff: add offset parameter (default 1), 
            to compare frames more than 1 distance away.

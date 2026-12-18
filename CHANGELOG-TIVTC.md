@@ -1,4 +1,8 @@
 ## TIVTC
+**v1.0.33 (unreleased)
+- FrameDiff: fix "offset" parameter being ignored, "opt" was used as offset (v1.0.27 regression)
+- FrameDiff, CFrameDiff: greyscale input forced prevf=false instead of chroma=false (v1.0.25 regression)
+
 **v1.0.32 (20260818)
 - Fix #62: regression in slow > 0: buildDiffMapPlane_Planar
 

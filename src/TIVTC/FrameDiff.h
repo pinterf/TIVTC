@@ -34,7 +34,7 @@
 #undef VERSION
 #endif
 
-#define VERSION "v1.11"
+#define VERSION "v1.12"
 
 class FrameDiff : public GenericVideoFilter
 {

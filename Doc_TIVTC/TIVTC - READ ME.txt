@@ -25,7 +25,7 @@ INFO:
                             TDecimate       v1.0.12    (28 September 2007 - 10 December 2025)
                             MergeHints      v1.3       (22 October 2006 - 11 June 2020)
                             FieldDiff       v1.5       (23 March 2006 - 14 December 2020)
-                            FrameDiff       v1.11      (21 November 2007 - 11 May 2023)
+                            FrameDiff       v1.12      (21 November 2007 - 18 December 2026)
                             ShowcombedTIVTC v1.4       (23 March 2006 - 14 December 2020)
                             RequestLinear   v1.5       (21 November 2007 - 04 March 2026)
                             TFMPP           v1.0.4     (refreshed 15 September 2022)
