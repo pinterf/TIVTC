@@ -1,6 +1,6 @@
 
 
-                                  TFM v1.0.11  -  HELP FILE  (20260304)
+                                  TFM v1.0.12  -  HELP FILE  (20261218)
 
 
 
@@ -933,6 +933,13 @@ G.) FRAME PROPERTY SUPPORT
       Similarly to bitmapped hints, they are used when parameter "hint" is true.
 
       Frame properties set by TFM: TFMMatch, _Combed, TFMD2VFilm, TFMField, TFMMics, TFMPP
+      _FieldBased is set to 0 (progressive) on every output frame (since TFM v1.0.12, pack v1.0.33),
+        regardless of "hint" and "PP". Like VapourSynth's VFM, it is set on frames left combed
+        as well (PP=1 marks them with _Combed=1, PP=0 does not look for combed frames at all).
+        A filter that deinterlaces such frames later and takes the field order from _FieldBased
+        will see "progressive": give that filter the field order explicitly (or use
+        AssumeTFF/AssumeBFF if it uses the clip parity).
+        Note: TFM itself treats _FieldBased=0 as top field first when order=-1.
       Frame properties read by TFM and TDecimate: TFMMatch, TFMD2VFilm, TFMField
       Frame properties read by TFMPP: TFMField, _Combed
       Frame properties set by TDecimate (since TDecimate v1.0.11, pack v1.0.29):
@@ -963,6 +970,10 @@ G.) FRAME PROPERTY SUPPORT
 
 
 H.)  CHANGE LIST:
+    20261218  v1.0.12 (part of v1.0.33 package)
+        - Set _FieldBased=0 (progressive) on output frames, the source's field order no longer
+          passes through (#36)
+
     20260818  v1.0.11 (part of v1.0.32 package)
         - Fix hbd crash, regression in buildDiffMapPlane_Planar
 

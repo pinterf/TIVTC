@@ -52,7 +52,7 @@
 #ifdef VERSION
 #undef VERSION
 #endif
-#define VERSION "v1.0.11"
+#define VERSION "v1.0.12"
 
 template<int planarType>
 void FillCombedPlanarUpdateCmaskByUV(PlanarFrame* cmask);
@@ -210,6 +210,7 @@ private:
     PVideoFrame &src, PVideoFrame &nxt, IScriptEnvironment *env);
 
   void putFrameProperties(PVideoFrame& dst, int match, int combed, bool d2vfilm, const int mics[5], IScriptEnvironment* env) const;
+  void setFieldBasedProgressive(PVideoFrame& dst, IScriptEnvironment* env) const;
 
   void putHint(const VideoInfo &vi, PVideoFrame& dst, int match, int combed, bool d2vfilm);
   template<typename pixel_t>

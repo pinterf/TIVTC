@@ -194,6 +194,10 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
         putHint(vi, dst, fmatch, combed, d2vfilm);
 #endif
     }
+#ifndef DONT_USE_FRAMEPROPS
+    if (has_at_least_v8)
+      setFieldBasedProgressive(dst, env);
+#endif
     lastMatch.frame = n;
     lastMatch.match = fmatch;
     lastMatch.field = field;
@@ -557,6 +561,10 @@ d2vCJump:
         putHint(vi, dst, fmatch, combed, d2vfilm);
 #endif
   }
+#ifndef DONT_USE_FRAMEPROPS
+  if (has_at_least_v8)
+    setFieldBasedProgressive(dst, env);
+#endif
   lastMatch.frame = n;
   lastMatch.match = fmatch;
   lastMatch.field = field;
@@ -2805,6 +2813,15 @@ void TFM::createWeaveFrame(PVideoFrame &dst, PVideoFrame &prv, PVideoFrame &src,
     //else env->ThrowError("TFM:  an unknown error occurred (no such match!)");
   }
   cfrm = match;
+}
+
+// Field matched output is progressive: do not let the source's field order (_FieldBased 1 or 2)
+// pass through to the next filters (issue #36). Set on every frame, like VapourSynth's VFM;
+// frames still combed are marked by _Combed.
+void TFM::setFieldBasedProgressive(PVideoFrame& dst, IScriptEnvironment* env) const
+{
+  AVSMap* props = env->getFramePropsRW(dst);
+  env->propSetInt(props, "_FieldBased", Progressive, AVSPropAppendMode::PROPAPPENDMODE_REPLACE);
 }
 
 void TFM::putFrameProperties(PVideoFrame& dst, int match, int combed, bool d2vfilm, const int mics[5], IScriptEnvironment* env) const
