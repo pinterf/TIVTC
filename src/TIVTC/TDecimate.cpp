@@ -2802,6 +2802,7 @@ TDecimate::TDecimate(PClip _child, int _mode, int _cycleR, int _cycle, double _r
   cycleR(_cycleR), cycle(_cycle), rate(_rate), dupThresh(_dupThresh),
   hybrid(_hybrid), vidThresh(_vidThresh),
   conCycleTP(_conCycleTP), vidDetect(_vidDetect), sceneThresh(_sceneThresh),
+  sceneDec(_sceneDec), lowDec(_lowDec),
   conCycle(_conCycle), ovr(_ovr), input(_input),
   nt(_nt), output(_output), mkvOut(_mkvOut), tfmIn(_tfmIn), blockx(_blockx), blocky(_blocky),
   vfrDec(_vfrDec), debug(_debug), display(_display), batch(_batch), tcfv1(_tcfv1), se(_se),
@@ -2809,7 +2810,7 @@ TDecimate::TDecimate(PClip _child, int _mode, int _cycleR, int _cycle, double _r
   noblend(_noblend), predenoise(_predenoise), ssd(_ssd), sdlim(_sdlim),
   opt(_opt), clip2(_clip2), orgOut(_orgOut), displayDecimation(_displayDecimation), displayOpt(_displayOpt),
   prev(5, 0), curr(5, 0), next(5, 0), nbuf(5, 0), diff(nullptr, &AlignedDeleter),
-  dclip(_dclip), sceneDec(_sceneDec), lowDec(_lowDec)  
+  dclip(_dclip)
 {
 
   mkvOutF = nullptr;
