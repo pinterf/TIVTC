@@ -49,7 +49,7 @@ jobs:
         working-directory: src
         run: |
           cmake -S . -B build -G "MinGW Makefiles" -DENABLE_INTEL_SIMD:bool=on
-          cmake --build build --config Release | tee build/build.log
+          cmake --build build --config Release 2>&1 | tee build/build.log
 
       - name: Show build output
         shell: msys2 {0}
@@ -66,7 +66,7 @@ jobs:
         working-directory: src
         run: |
           cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=1
-          cmake --build build | tee build/build.log
+          cmake --build build 2>&1 | tee build/build.log
 
       - name: Show build output
         run: |
@@ -82,7 +82,7 @@ jobs:
         working-directory: src
         run: |
           cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=1
-          cmake --build build | tee build/build.log
+          cmake --build build 2>&1 | tee build/build.log
 
       - name: Show build output
         run: |
