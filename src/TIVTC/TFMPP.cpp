@@ -1174,11 +1174,11 @@ void TFMPP::copyField(PVideoFrame &dst, PVideoFrame &src, const VideoInfo& vi, i
 void TFMPP::writeDisplay(PVideoFrame &dst, const VideoInfo &vi, int n, int field) const
 {
   char buf[256];
-  sprintf(buf, "TFMPP %s by tritical ", VERSION);
+  snprintf(buf, sizeof(buf),"TFMPP %s by tritical ", VERSION);
   Draw(dst, 0, 0, buf, vi);
-  sprintf(buf, "field = %d  PP = %d  mthresh = %d ", field, PP, mthresh);
+  snprintf(buf, sizeof(buf),"field = %d  PP = %d  mthresh = %d ", field, PP, mthresh);
   Draw(dst, 0, 1, buf, vi);
-  sprintf(buf, "frame: %d  (COMBED - DEINTERLACED)! ", n);
+  snprintf(buf, sizeof(buf),"frame: %d  (COMBED - DEINTERLACED)! ", n);
   Draw(dst, 0, 2, buf, vi);
   /*
   kept for reference: VS does not display debug, instead puts them into a frame property

@@ -132,7 +132,7 @@ PVideoFrame __stdcall TDHelper::GetFrame(int n, IScriptEnvironment *env)
   }
   if (debug)
   {
-    sprintf(buf, "TDeint2:  frame %d:  n1 = %u  n2 = %u  m1 = %u  m2 = %u\n",
+    snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  n1 = %u  n2 = %u  m1 = %u  m2 = %u\n",
       n >> 1, norm1, norm2, mtn1, mtn2);
     OutputDebugString(buf);
   }
@@ -149,14 +149,14 @@ PVideoFrame __stdcall TDHelper::GetFrame(int n, IScriptEnvironment *env)
     }
     if (debug)
     {
-      sprintf(buf, "TDeint2:  frame %d:  d1 = %" PRIu64 "   d2 = %" PRIu64 "  lim = %" PRIu64 "\n", n >> 1, d1, d2, lim);
+      snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  d1 = %" PRIu64 "   d2 = %" PRIu64 "  lim = %" PRIu64 "\n", n >> 1, d1, d2, lim);
       OutputDebugString(buf);
     }
     if (d1 > lim && d2 > lim)
     {
       if (debug)
       {
-        sprintf(buf, "TDeint2:  frame %d:  not blending (returning src)\n", n >> 1);
+        snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  not blending (returning src)\n", n >> 1);
         OutputDebugString(buf);
       }
       return src;
@@ -211,7 +211,7 @@ PVideoFrame __stdcall TDHelper::GetFrame(int n, IScriptEnvironment *env)
 
   if (debug)
   {
-    sprintf(buf, "TDeint2:  frame %d:  blending with %s\n", n >> 1, ret ? "nxt" : "prv");
+    snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  blending with %s\n", n >> 1, ret ? "nxt" : "prv");
     OutputDebugString(buf);
   }
   return dst;

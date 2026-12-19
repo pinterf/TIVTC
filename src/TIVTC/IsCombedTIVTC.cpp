@@ -154,9 +154,9 @@ ShowCombedTIVTC::ShowCombedTIVTC(PClip _child, int _cthresh, bool _chroma, int _
   child->SetCacheHints(CACHE_NOTHING, 0);
   if (debug)
   {
-    sprintf(buf, "ShowCombedTIVTC:  %s by tritical\n", VERSION);
+    snprintf(buf, sizeof(buf),"ShowCombedTIVTC:  %s by tritical\n", VERSION);
     OutputDebugString(buf);
-    sprintf(buf, "ShowCombedTIVTC:  MI = %d  cthresh = %d  chroma = %c", MI,
+    snprintf(buf, sizeof(buf),"ShowCombedTIVTC:  MI = %d  cthresh = %d  chroma = %c", MI,
       cthresh, chroma ? 'T' : 'F');
     OutputDebugString(buf);
   }
@@ -181,26 +181,26 @@ PVideoFrame __stdcall ShowCombedTIVTC::GetFrame(int n, IScriptEnvironment *env)
 
   if (debug)
   {
-    sprintf(buf, "ShowCombedTIVTC:  frame %d -  MIC = %d  b_above = %d  c_above = %d", n,
+    snprintf(buf, sizeof(buf),"ShowCombedTIVTC:  frame %d -  MIC = %d  b_above = %d  c_above = %d", n,
       MICount, b_over, c_over);
     OutputDebugString(buf);
     if (MICount > MI)
     {
-      sprintf(buf, "ShowCombedTIVTC:  frame %d -  COMBED FRAME!", n);
+      snprintf(buf, sizeof(buf),"ShowCombedTIVTC:  frame %d -  COMBED FRAME!", n);
       OutputDebugString(buf);
     }
   }
   if (display != 5)
   {
-    sprintf(buf, "ShowCombedTIVTC %s by tritical", VERSION);
+    snprintf(buf, sizeof(buf),"ShowCombedTIVTC %s by tritical", VERSION);
     Draw(src, 0, 0, buf, vi);
-    sprintf(buf, "MI = %d  cthresh = %d  chroma = %c", MI, cthresh, chroma ? 'T' : 'F');
+    snprintf(buf, sizeof(buf),"MI = %d  cthresh = %d  chroma = %c", MI, cthresh, chroma ? 'T' : 'F');
     Draw(src, 0, 1, buf, vi);
-    sprintf(buf, "MIC = %d  b_above = %d  c_above = %d", MICount, b_over, c_over);
+    snprintf(buf, sizeof(buf),"MIC = %d  b_above = %d  c_above = %d", MICount, b_over, c_over);
     Draw(src, 0, 2, buf, vi);
     if (MICount > MI)
     {
-      sprintf(buf, "COMBED FRAME!");
+      snprintf(buf, sizeof(buf),"COMBED FRAME!");
       Draw(src, 0, 3, buf, vi);
     }
   }

@@ -81,7 +81,7 @@ PVideoFrame TDecimate::GetFrameMode2(int n, IScriptEnvironment *env, const Video
       "Please report this to tritical ASAP!");
   if (debug)
   {
-    sprintf(buf, "TDecimate:  inframe = %d  useframe = %d  rate = %3.6f\n", n, ret, rate);
+    snprintf(buf, sizeof(buf),"TDecimate:  inframe = %d  useframe = %d  rate = %3.6f\n", n, ret, rate);
     OutputDebugString(buf);
   }
 
@@ -94,11 +94,11 @@ PVideoFrame TDecimate::GetFrameMode2(int n, IScriptEnvironment *env, const Video
     else dst = clip2->GetFrame(ret, env);
     env->MakeWritable(&dst);
 
-    sprintf(buf, "TDecimate %s by tritical", VERSION);
+    snprintf(buf, sizeof(buf),"TDecimate %s by tritical", VERSION);
     Draw(dst, 0, 0, buf, vi2);
-    sprintf(buf, "Mode: 2  Rate = %3.6f", rate);
+    snprintf(buf, sizeof(buf),"Mode: 2  Rate = %3.6f", rate);
     Draw(dst, 0, 1, buf, vi2);
-    sprintf(buf, "inframe = %d  useframe = %d", n, ret);
+    snprintf(buf, sizeof(buf),"inframe = %d  useframe = %d", n, ret);
     Draw(dst, 0, 2, buf, vi2);
     return dst;
   }
@@ -484,7 +484,7 @@ double TDecimate::buildDecStrategy(IScriptEnvironment *env)
     mode2_decA.resize(0);
     if (debug)
     {
-      sprintf(buf, "drop count = %d  expected = %d\n", vi.num_frames - v,
+      snprintf(buf, sizeof(buf),"drop count = %d  expected = %d\n", vi.num_frames - v,
         vi.num_frames - (int)(vi.num_frames*aRate / fps));
       OutputDebugString(buf);
     }
@@ -529,7 +529,7 @@ double TDecimate::buildDecStrategy(IScriptEnvironment *env)
     }
     if (debug)
     {
-      sprintf(buf, "drop count = %d  expected = %d\n", dropCount,
+      snprintf(buf, sizeof(buf),"drop count = %d  expected = %d\n", dropCount,
         vi.num_frames - (int)(vi.num_frames*aRate / fps));
       OutputDebugString(buf);
     }
@@ -544,14 +544,14 @@ double TDecimate::buildDecStrategy(IScriptEnvironment *env)
   memcpy(mode2_cfs, rc, 10 * sizeof(int));
   if (debug)
   {
-    sprintf(buf, "rate = %f  actual rate = %f\n", rate, aRate);
+    snprintf(buf, sizeof(buf),"rate = %f  actual rate = %f\n", rate, aRate);
     OutputDebugString(buf);
-    sprintf(buf, "mode2_num = %d  mode2_den = %d  numCycles = %d  clength = %d\n", mode2_num, mode2_den, mode2_numCycles, clength);
+    snprintf(buf, sizeof(buf),"mode2_num = %d  mode2_den = %d  numCycles = %d  clength = %d\n", mode2_num, mode2_den, mode2_numCycles, clength);
     OutputDebugString(buf);
     for (int x = 0; x < 10; ++x)
     {
       if (mode2_cfs[x] <= 0) break;
-      sprintf(buf, "mode2_cfs %d = %d\n", x, mode2_cfs[x]);
+      snprintf(buf, sizeof(buf),"mode2_cfs %d = %d\n", x, mode2_cfs[x]);
       OutputDebugString(buf);
     }
   }

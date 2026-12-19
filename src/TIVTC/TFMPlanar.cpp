@@ -244,7 +244,7 @@ bool TFM::checkCombedPlanar(const VideoInfo& vi, PVideoFrame& src, int n, int ma
     {
       if (debug && !ddebug)
       {
-        sprintf(buf, "TFM:  frame %d  - match %c:  Detected As Combed  (ReCheck - not processed)! (%d > %d)\n",
+        snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As Combed  (ReCheck - not processed)! (%d > %d)\n",
           n, MTC(match), mics[match], MI);
         OutputDebugString(buf);
       }
@@ -252,7 +252,7 @@ bool TFM::checkCombedPlanar(const VideoInfo& vi, PVideoFrame& src, int n, int ma
     }
     if (debug && !ddebug)
     {
-      sprintf(buf, "TFM:  frame %d  - match %c:  Detected As NOT Combed  (ReCheck - not processed)! (%d <= %d)\n",
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As NOT Combed  (ReCheck - not processed)! (%d <= %d)\n",
         n, MTC(match), mics[match], MI);
       OutputDebugString(buf);
     }
@@ -430,7 +430,7 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
   {
     if (debug && !ddebug)
     {
-      sprintf(buf, "TFM:  frame %d  - match %c:  Detected As Combed! (%d > %d)\n",
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As Combed! (%d > %d)\n",
         n, MTC(match), mics[match], MI);
       OutputDebugString(buf);
     }
@@ -438,7 +438,7 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
   }
   if (debug && !ddebug)
   {
-    sprintf(buf, "TFM:  frame %d  - match %c:  Detected As NOT Combed! (%d <= %d)\n",
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As NOT Combed! (%d <= %d)\n",
       n, MTC(match), mics[match], MI);
     OutputDebugString(buf);
   }

@@ -34,7 +34,7 @@ PVideoFrame __stdcall RequestLinear::GetFrame(int n, IScriptEnvironment *env)
   n = mapn(n);
   if (debug)
   {
-    sprintf(buf, "RequestLinear:  frame %d -- last_request = %d\n", n, last_request);
+    snprintf(buf, sizeof(buf),"RequestLinear:  frame %d -- last_request = %d\n", n, last_request);
     OutputDebugString(buf);
   }
   if (clim <= 0) // no cache
@@ -177,7 +177,7 @@ PVideoFrame RequestLinear::requestFrame(int n, IScriptEnvironment *env)
 {
   if (debug)
   {
-    sprintf(buf, "RequestLinear:  requesting frame %d\n", n);
+    snprintf(buf, sizeof(buf),"RequestLinear:  requesting frame %d\n", n);
     OutputDebugString(buf);
   }
   return child->GetFrame(n, env);
@@ -204,7 +204,7 @@ void RequestLinear::clearCache(int n, IScriptEnvironment *env)
 {
   if (debug)
   {
-    sprintf(buf, "RequestLinear:  clearing cache (%d) of size clim=%d\n", n, clim);
+    snprintf(buf, sizeof(buf),"RequestLinear:  clearing cache (%d) of size clim=%d\n", n, clim);
     OutputDebugString(buf);
   }
   PVideoFrame nframe;
@@ -225,7 +225,7 @@ PVideoFrame RequestLinear::findCachedFrameSafe(int pframe, IScriptEnvironment* e
     {
       if (debug)
       {
-        sprintf(buf, "RequestLinear:  found cached frame %d\n", pframe);
+        snprintf(buf, sizeof(buf),"RequestLinear:  found cached frame %d\n", pframe);
         OutputDebugString(buf);
       }
       return frames[i]->data;
@@ -233,7 +233,7 @@ PVideoFrame RequestLinear::findCachedFrameSafe(int pframe, IScriptEnvironment* e
   }
   if (debug)
   {
-    sprintf(buf, "RequestLinear:  cached frame not found %d\n", pframe);
+    snprintf(buf, sizeof(buf),"RequestLinear:  cached frame not found %d\n", pframe);
     OutputDebugString(buf);
   }
   return nullptr;
@@ -255,7 +255,7 @@ void RequestLinear::insertCacheFrame(int pframe, IScriptEnvironment *env)
   start_pos = (start_pos + 1) % clim;
   if (debug)
   {
-    sprintf(buf, "RequestLinear:  cache inserting frame %d\n", pframe);
+    snprintf(buf, sizeof(buf),"RequestLinear:  cache inserting frame %d\n", pframe);
     OutputDebugString(buf);
   }
   for (int i = 0; i < clim; ++i)

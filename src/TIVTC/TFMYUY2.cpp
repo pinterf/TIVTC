@@ -37,7 +37,7 @@ bool TFM::checkCombedYUY2(PVideoFrame &src, int n, int match,
     {
       if (debug && !ddebug)
       {
-        sprintf(buf, "TFM:  frame %d  - match %c:  Detected As Combed  (ReCheck - not processed)! (%d > %d)\n",
+        snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As Combed  (ReCheck - not processed)! (%d > %d)\n",
           n, MTC(match), mics[match], MI);
         OutputDebugString(buf);
       }
@@ -45,7 +45,7 @@ bool TFM::checkCombedYUY2(PVideoFrame &src, int n, int match,
     }
     if (debug && !ddebug)
     {
-      sprintf(buf, "TFM:  frame %d  - match %c:  Detected As NOT Combed  (ReCheck - not processed)! (%d <= %d)\n",
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As NOT Combed  (ReCheck - not processed)! (%d <= %d)\n",
         n, MTC(match), mics[match], MI);
       OutputDebugString(buf);
     }
@@ -400,7 +400,7 @@ cjump:
   {
     if (debug && !ddebug)
     {
-      sprintf(buf, "TFM:  frame %d  - match %c:  Detected As Combed! (%d > %d)\n",
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As Combed! (%d > %d)\n",
         n, MTC(match), mics[match], MI);
       OutputDebugString(buf);
     }
@@ -408,7 +408,7 @@ cjump:
   }
   if (debug && !ddebug)
   {
-    sprintf(buf, "TFM:  frame %d  - match %c:  Detected As NOT Combed! (%d <= %d)\n",
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - match %c:  Detected As NOT Combed! (%d <= %d)\n",
       n, MTC(match), mics[match], MI);
     OutputDebugString(buf);
   }

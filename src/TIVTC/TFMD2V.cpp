@@ -43,12 +43,12 @@ void TFM::parseD2V(IScriptEnvironment *env)
   }
   if (debug)
   {
-    sprintf(buf, "TFM:  successfully opened specified d2v file.");
+    snprintf(buf, sizeof(buf),"TFM:  successfully opened specified d2v file.");
     OutputDebugString(buf);
-    if (D2Vformat > 9) sprintf(buf, "TFM:  newest style (dgindex 1.2+) d2v detected.\n");
-    else if (D2Vformat > 3) sprintf(buf, "TFM:  new style (dgindex 1.0+) d2v detected.\n");
-    else if (D2Vformat > 0) sprintf(buf, "TFM:  new style (dvd2avidg 1.2+) d2v detected.\n");
-    else sprintf(buf, "TFM:  old style (dvd2avi 1.76 or 1.77) d2v detected.\n");
+    if (D2Vformat > 9) snprintf(buf, sizeof(buf),"TFM:  newest style (dgindex 1.2+) d2v detected.\n");
+    else if (D2Vformat > 3) snprintf(buf, sizeof(buf),"TFM:  new style (dgindex 1.0+) d2v detected.\n");
+    else if (D2Vformat > 0) snprintf(buf, sizeof(buf),"TFM:  new style (dvd2avidg 1.2+) d2v detected.\n");
+    else snprintf(buf, sizeof(buf),"TFM:  old style (dvd2avi 1.76 or 1.77) d2v detected.\n");
     OutputDebugString(buf);
   }
   error = D2V_find_and_correct(valIn, found, tff);
@@ -65,7 +65,7 @@ void TFM::parseD2V(IScriptEnvironment *env)
     if (field == -1) field = tff;
     if (debug)
     {
-      sprintf(buf, "TFM:  auto detected field order from d2v is %s.\n", order == 1 ? "TFF" : "BFF");
+      snprintf(buf, sizeof(buf),"TFM:  auto detected field order from d2v is %s.\n", order == 1 ? "TFF" : "BFF");
       OutputDebugString(buf);
     }
   }
@@ -75,7 +75,7 @@ void TFM::parseD2V(IScriptEnvironment *env)
   {
     if (debug)
     {
-      sprintf(buf, "TFM:  no errors found in d2v.\n");
+      snprintf(buf, sizeof(buf),"TFM:  no errors found in d2v.\n");
       OutputDebugString(buf);
     }
     if (flags != 3)
@@ -450,7 +450,7 @@ int TFM::D2V_write_array(const std::vector<int> &array, char wfile[]) const
           val &= ~0x03;
           val |= array[num++];
         }
-        sprintf(tbuf, "%x", val);
+        snprintf(tbuf, sizeof(tbuf), "%x", val);
         *p = tbuf[0]; ++p;
         *p = tbuf[1];
       }
@@ -567,7 +567,7 @@ int TFM::D2V_fill_d2vfilmarray(const std::vector<int> &array, int frames)
   d2vpercent = double(i - outpattern)*100.0 / double(i);
   if (debug)
   {
-    sprintf(buf, "TFM:  d2vflags = %d  out_of_pattern = %d  (%3.1f%s FILM)\n", i, outpattern,
+    snprintf(buf, sizeof(buf),"TFM:  d2vflags = %d  out_of_pattern = %d  (%3.1f%s FILM)\n", i, outpattern,
       d2vpercent, "%");
     OutputDebugString(buf);
   }

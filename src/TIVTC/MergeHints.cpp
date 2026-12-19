@@ -44,7 +44,7 @@ MergeHints::MergeHints(PClip _child, PClip _hintClip, bool _debug, IScriptEnviro
   hintClip->SetCacheHints(CACHE_NOTHING, 0);
   if (debug)
   {
-    sprintf(buf, "MergeHints:  %s by tritical\n", VERSION);
+    snprintf(buf, sizeof(buf),"MergeHints:  %s by tritical\n", VERSION);
     OutputDebugString(buf);
   }
 }
@@ -71,7 +71,7 @@ PVideoFrame __stdcall MergeHints::GetFrame(int n, IScriptEnvironment *env)
   }
   if (debug)
   {
-    sprintf(buf, "MergeHints:  identifier = %#x (%s)  hint = %#x\n", magic_number,
+    snprintf(buf, sizeof(buf),"MergeHints:  identifier = %#x (%s)  hint = %#x\n", magic_number,
       magic_number == MAGIC_NUMBER_DEADFEED ? "TIVTC" : magic_number == MAGIC_NUMBER_2_DEADBEEF ?
       "Decomb or DGDecode" : "Unknown", hint);
     OutputDebugString(buf);
