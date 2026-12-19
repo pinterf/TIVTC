@@ -63,7 +63,7 @@ PVideoFrame __stdcall TSwitch::GetFrame(int n, IScriptEnvironment *env)
   {
     if (debug)
     {
-      sprintf(buf, "TSwitch:  frame %d - wasn't deinterlaced (using c1 frame)\n", n);
+      snprintf(buf, sizeof(buf),"TSwitch:  frame %d - wasn't deinterlaced (using c1 frame)\n", n);
       OutputDebugString(buf);
     }
     dst = c1->GetFrame(n, env);
@@ -72,7 +72,7 @@ PVideoFrame __stdcall TSwitch::GetFrame(int n, IScriptEnvironment *env)
   {
     if (debug)
     {
-      sprintf(buf, "TSwitch:  frame %d - was deinterlaced (using c2 frame)\n", n);
+      snprintf(buf, sizeof(buf),"TSwitch:  frame %d - was deinterlaced (using c2 frame)\n", n);
       OutputDebugString(buf);
     }
     dst = c2->GetFrame(n, env);

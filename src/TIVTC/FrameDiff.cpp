@@ -126,7 +126,7 @@ FrameDiff::FrameDiff(PClip _child, int _mode, bool _prevf, int _nt, int _blockx,
   threshU = uint64_t(double(MAX_DIFF)*thresh / 100.0 + 0.5);
   if (debug)
   {
-    sprintf(buf, "FrameDiff:  %s by tritical\n", VERSION);
+    snprintf(buf, sizeof(buf),"FrameDiff:  %s by tritical\n", VERSION);
     OutputDebugString(buf);
   }
 }
@@ -186,7 +186,7 @@ AVSValue FrameDiff::ConditionalFrameDiff(int n, IScriptEnvironment* env)
   }
   if (debug)
   {
-    sprintf(buf, "FrameDiff:  frame %d to %d  metricH = %3.2f %" PRIu64 "  " \
+    snprintf(buf, sizeof(buf),"FrameDiff:  frame %d to %d  metricH = %3.2f %" PRIu64 "  " \
       "metricL = %3.2f %" PRIu64 "  hpos = %d  lpos = %d", n,
       prevf ? mapn(n - 1) : mapn(n + 1), double(highestDiff)*100.0 / double(MAX_DIFF),
       highestDiff, double(lowestDiff)*100.0 / double(MAX_DIFF), lowestDiff,
@@ -281,28 +281,28 @@ PVideoFrame __stdcall FrameDiff::GetFrame(int n, IScriptEnvironment *env)
 
   if (display > 0 && display < 3)
   {
-    sprintf(buf, "FrameDiff %s by tritical", VERSION);
+    snprintf(buf, sizeof(buf),"FrameDiff %s by tritical", VERSION);
     Draw(src, 0, 0, buf, vi);
-    sprintf(buf, "chroma = %c  denoise = %c  ssd = %c", chroma ? 'T' : 'F',
+    snprintf(buf, sizeof(buf),"chroma = %c  denoise = %c  ssd = %c", chroma ? 'T' : 'F',
       predenoise ? 'T' : 'F', ssd ? 'T' : 'F');
     Draw(src, 0, 1, buf, vi);
-    sprintf(buf, "blockx = %d  blocky = %d", blockx, blocky);
+    snprintf(buf, sizeof(buf),"blockx = %d  blocky = %d", blockx, blocky);
     Draw(src, 0, 2, buf, vi);
-    sprintf(buf, "hpos = %d  lpos = %d", hpos, lpos);
+    snprintf(buf, sizeof(buf),"hpos = %d  lpos = %d", hpos, lpos);
     Draw(src, 0, 3, buf, vi);
     if (norm)
     {
-      sprintf(buf, "Frame %d to %d:  thresh = %3.2f", n, prevf ? mapn(n - 1) : mapn(n + 1), thresh);
+      snprintf(buf, sizeof(buf),"Frame %d to %d:  thresh = %3.2f", n, prevf ? mapn(n - 1) : mapn(n + 1), thresh);
       Draw(src, 0, 4, buf, vi);
-      sprintf(buf, "H = %3.2f  L = %3.2f", double(highestDiff)*100.0 / double(MAX_DIFF),
+      snprintf(buf, sizeof(buf),"H = %3.2f  L = %3.2f", double(highestDiff)*100.0 / double(MAX_DIFF),
         double(lowestDiff)*100.0 / double(MAX_DIFF));
       Draw(src, 0, 5, buf, vi);
     }
     else
     {
-      sprintf(buf, "Frame %d to %d:  thresh = %" PRIu64 "", n, prevf ? mapn(n - 1) : mapn(n + 1), threshU);
+      snprintf(buf, sizeof(buf),"Frame %d to %d:  thresh = %" PRIu64 "", n, prevf ? mapn(n - 1) : mapn(n + 1), threshU);
       Draw(src, 0, 4, buf, vi);
-      sprintf(buf, "H = %" PRIu64 "  L = %" PRIu64 "", highestDiff, lowestDiff);
+      snprintf(buf, sizeof(buf),"H = %" PRIu64 "  L = %" PRIu64 "", highestDiff, lowestDiff);
       Draw(src, 0, 5, buf, vi);
     }
   }
@@ -318,7 +318,7 @@ PVideoFrame __stdcall FrameDiff::GetFrame(int n, IScriptEnvironment *env)
   }
   if (debug)
   {
-    sprintf(buf, "FrameDiff:  frame %d to %d  metricH = %3.2f %" PRIu64 "  metricL = %3.2f %" PRIu64 "", n,
+    snprintf(buf, sizeof(buf),"FrameDiff:  frame %d to %d  metricH = %3.2f %" PRIu64 "  metricL = %3.2f %" PRIu64 "", n,
       prevf ? mapn(n - 1) : mapn(n + 1), double(highestDiff)*100.0 / double(MAX_DIFF),
       highestDiff, double(lowestDiff)*100.0 / double(MAX_DIFF), lowestDiff);
     OutputDebugString(buf);

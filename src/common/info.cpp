@@ -90,7 +90,10 @@ std::wstring charToWstring(const char* text, bool utf8)
     // MSVC++ 14.16 _MSC_VER == 1916 (Visual Studio 2017 version 15.9) v141_xp toolset
     // this one suxx with MSVC v141_xp toolset: unresolved external error
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
     std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>, wchar_t> convert;
+#pragma GCC diagnostic pop
 
     // crash warning, strings here are considered as being a valid utf8 sequence
     // which is not the case when our own original VersionString() is passed here with an embedded ansi encoded (C) symbol

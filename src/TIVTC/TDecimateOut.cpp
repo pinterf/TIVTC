@@ -31,50 +31,50 @@ void TDecimate::debugOutput1(int n, bool film, int blend)
 {
   if (mode == 0 || (mode == 3 && vfrDec == 0))
   {
-    sprintf(buf, "TDecimate:  %d: ", curr.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", curr.frame);
     formatMetrics(curr);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", curr.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", curr.frame);
     formatMatches(curr, prev);
     OutputDebugString(buf);
   }
   else
   {
-    sprintf(buf, "TDecimate:  %d: ", prev.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", prev.frame);
     formatMetrics(prev);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", prev.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", prev.frame);
     formatDups(prev);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", prev.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", prev.frame);
     formatMatches(prev, prev);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", curr.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", curr.frame);
     formatMetrics(curr);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", curr.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", curr.frame);
     formatDups(curr);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", curr.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", curr.frame);
     formatMatches(curr, prev);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", next.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", next.frame);
     formatMetrics(next);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", next.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", next.frame);
     formatDups(next);
     OutputDebugString(buf);
-    sprintf(buf, "TDecimate:  %d: ", next.frame);
+    snprintf(buf, sizeof(buf),"TDecimate:  %d: ", next.frame);
     formatMatches(next, curr);
     OutputDebugString(buf);
   }
   if (film)
   {
-    if (cycleR > 1 || blend == 3) sprintf(buf, "TDecimate:  %d:  Dropping Frames:", n);
-    else sprintf(buf, "TDecimate:  %d:  Dropping Frame:", n);
+    if (cycleR > 1 || blend == 3) snprintf(buf, sizeof(buf),"TDecimate:  %d:  Dropping Frames:", n);
+    else snprintf(buf, sizeof(buf),"TDecimate:  %d:  Dropping Frame:", n);
     formatDecs(curr, false, -1, -1);
   }
-  else sprintf(buf, "TDecimate:  %d:  VIDEO", n);
+  else snprintf(buf, sizeof(buf),"TDecimate:  %d:  VIDEO", n);
   OutputDebugString(buf);
 }
 
@@ -82,8 +82,8 @@ void TDecimate::debugOutput2(int n, int ret, bool film, int f1, int f2, double a
   double amount2)
 {
   if (amount1 == 0.0 && amount2 == 0.0)
-    sprintf(buf, "TDecimate:  inframe = %d  useframe = %d\n", n, ret);
-  else sprintf(buf, "TDecimate:  inframe: %d  useframe = blend %d-%d (%3.2f,%3.2f)\n",
+    snprintf(buf, sizeof(buf),"TDecimate:  inframe = %d  useframe = %d\n", n, ret);
+  else snprintf(buf, sizeof(buf),"TDecimate:  inframe: %d  useframe = blend %d-%d (%3.2f,%3.2f)\n",
     n, f1, f2, amount1*100.0, amount2*100.0);
   OutputDebugString(buf);
 }
@@ -93,7 +93,7 @@ void TDecimate::formatMetrics(Cycle &current)
   char tempBuf[40];
   for (int i = current.cycleS; i < current.cycleE; ++i)
   {
-    sprintf(tempBuf, " %3.2f", current.diffMetricsN[i]);
+    snprintf(tempBuf, sizeof(tempBuf), " %3.2f", current.diffMetricsN[i]);
     strcat(buf, tempBuf);
   }
   strcat(buf, "\n");
@@ -104,7 +104,7 @@ void TDecimate::formatDups(Cycle &current)
   char tempBuf[40];
   for (int i = current.cycleS; i < current.cycleE; ++i)
   {
-    sprintf(tempBuf, " %d", current.dupArray[i]);
+    snprintf(tempBuf, sizeof(tempBuf), " %d", current.dupArray[i]);
     strcat(buf, tempBuf);
   }
   strcat(buf, "\n");
@@ -121,7 +121,7 @@ void TDecimate::formatDecs(Cycle &current, bool displayDecimationDefined, int di
     if (current.decimate[i] == 1)
     {
       if (!displayDecimationDefined || (b >= displayFrom && b <= displayTo)) {
-        sprintf(tempBuf, " %d", b);
+        snprintf(tempBuf, sizeof(tempBuf), " %d", b);
         buflen += strlen(tempBuf);
         if(buflen + 1 < sizeof(buf))
           strcat(buf, tempBuf);
@@ -136,9 +136,9 @@ void TDecimate::formatMatches(Cycle &current)
   for (int i = current.cycleS; i < current.cycleE; ++i)
   {
     if (current.match[i] >= 0)
-      sprintf(tempBuf, " %c  %d", MTC(current.match[i]), current.filmd2v[i]);
+      snprintf(tempBuf, sizeof(tempBuf), " %c  %d", MTC(current.match[i]), current.filmd2v[i]);
     else
-      sprintf(tempBuf, " %c", MTC(current.match[i]));
+      snprintf(tempBuf, sizeof(tempBuf), " %c", MTC(current.match[i]));
     strcat(buf, tempBuf);
   }
   strcat(buf, "\n");
@@ -154,18 +154,18 @@ void TDecimate::formatMatches(Cycle &current, Cycle &previous)
   int mc = current.match[current.cycleS];
   for (int i = current.cycleS; i < current.cycleE; ++i)
   {
-    sprintf(tempBuf, " %c", MTC(mc));
+    snprintf(tempBuf, sizeof(tempBuf), " %c", MTC(mc));
     strcat(buf, tempBuf);
     if (mc >= 0)
     {
       if (checkMatchDup(mp, mc))
       {
-        sprintf(tempBuf, " (%s)", "mdup");
+        snprintf(tempBuf, sizeof(tempBuf), " (%s)", "mdup");
         strcat(buf, tempBuf);
       }
       if (current.filmd2v[i] == 1)
       {
-        sprintf(tempBuf, " (%s)", "d2vdup");
+        snprintf(tempBuf, sizeof(tempBuf), " (%s)", "d2vdup");
         strcat(buf, tempBuf);
       }
     }
@@ -191,7 +191,7 @@ void TDecimate::displayOutput(IScriptEnvironment* env, PVideoFrame &dst, int n,
 {
   int y = 0;
   char tempBuf[40];
-  sprintf(buf, "TDecimate %s by tritical", VERSION);
+  snprintf(buf, sizeof(buf),"TDecimate %s by tritical", VERSION);
 
   constexpr auto FONT_WIDTH = 10; // info_h
   constexpr auto FONT_HEIGHT = 20; // info_h
@@ -204,13 +204,13 @@ void TDecimate::displayOutput(IScriptEnvironment* env, PVideoFrame &dst, int n,
   y++;
   // print it at the end with optional extended statistics
   /*
-  sprintf(buf, "Mode: %d  Cycle: %d  CycleR: %d  Hybrid: %d", mode, cycle, cycleR, hybrid);
+  snprintf(buf, sizeof(buf),"Mode: %d  Cycle: %d  CycleR: %d  Hybrid: %d", mode, cycle, cycleR, hybrid);
   Draw(dst, 0, y++, buf, vi_disp);
   */
 
   if (amount1 == 0.0 && amount2 == 0.0)
-    sprintf(buf, "inframe: %d  useframe: %d", n, ret);
-  else sprintf(buf, "inframe: %d  useframe: blend %d-%d (%3.2f,%3.2f)", n, f1, f2,
+    snprintf(buf, sizeof(buf),"inframe: %d  useframe: %d", n, ret);
+  else snprintf(buf, sizeof(buf),"inframe: %d  useframe: blend %d-%d (%3.2f,%3.2f)", n, f1, f2,
     amount1*100.0, amount2*100.0);
 
   const bool displayDecimationDefined = displayDecimation > 0;
@@ -218,7 +218,7 @@ void TDecimate::displayOutput(IScriptEnvironment* env, PVideoFrame &dst, int n,
   const int displayFrom = !displayDecimationDefined ? -1 : (ret / displayDecimation) * displayDecimation;
   const int displayTo = !displayDecimationDefined ? -1 : displayFrom + displayDecimation - 1;
   if (displayDecimationDefined) {
-    sprintf(tempBuf, "  displayDecimation: %d (%d-%d)", displayDecimation, displayFrom, displayTo);
+    snprintf(tempBuf, sizeof(tempBuf), "  displayDecimation: %d (%d-%d)", displayDecimation, displayFrom, displayTo);
     strcat(buf, tempBuf);
   }
   Draw(dst, 0, y++, buf, vi_disp);
@@ -257,27 +257,27 @@ void TDecimate::displayOutput(IScriptEnvironment* env, PVideoFrame &dst, int n,
           decimation_relation = (num_of_nondecimations_since_last < displayOpt) ? -1 : (num_of_nondecimations_since_last > displayOpt) ? 1 : 0;
         }
       }
-      sprintf(buf, "%d%s%3.2f", curr.frame + x, decimated ? (decimation_relation < 0 ? ":<<" : decimation_relation > 0 ? ":>>" : ":**") : ":  ",
+      snprintf(buf, sizeof(buf),"%d%s%3.2f", curr.frame + x, decimated ? (decimation_relation < 0 ? ":<<" : decimation_relation > 0 ? ":>>" : ":**") : ":  ",
       curr.diffMetricsN[x]);
       if (mc >= 0)
       {
-        sprintf(tempBuf, " %c", MTC(mc));
+        snprintf(tempBuf, sizeof(tempBuf), " %c", MTC(mc));
         strcat(buf, tempBuf);
       }
       if (!mode0or3spec) {
-        sprintf(tempBuf, " %s", curr.dupArray[x] == 1 ? "(dup)" : "(new)");
+        snprintf(tempBuf, sizeof(tempBuf), " %s", curr.dupArray[x] == 1 ? "(dup)" : "(new)");
         strcat(buf, tempBuf);
       }
       if (mc >= 0)
       {
         if (checkMatchDup(mp, mc))
         {
-          sprintf(tempBuf, " (%s)", "mdup");
+          snprintf(tempBuf, sizeof(tempBuf), " (%s)", "mdup");
           strcat(buf, tempBuf);
         }
         if (curr.filmd2v[x] == 1)
         {
-          sprintf(tempBuf, " (%s)", "d2vdup");
+          snprintf(tempBuf, sizeof(tempBuf), " (%s)", "d2vdup");
           strcat(buf, tempBuf);
         }
       }
@@ -306,10 +306,10 @@ void TDecimate::displayOutput(IScriptEnvironment* env, PVideoFrame &dst, int n,
   }
   if (film)
   {
-    sprintf(buf, "FILM, Drop:");
+    snprintf(buf, sizeof(buf),"FILM, Drop:");
     formatDecs(curr, displayDecimationDefined, displayFrom, displayTo);
   }
-  else sprintf(buf, "VIDEO");
+  else snprintf(buf, sizeof(buf),"VIDEO");
 
   int len = (int)strlen(buf);
 
@@ -338,12 +338,12 @@ void TDecimate::displayOutput(IScriptEnvironment* env, PVideoFrame &dst, int n,
 
   // display top with extra statistics for displayDecimationDefined case
   if (!displayDecimationDefined)
-    sprintf(buf, "Mode: %d  Cycle: %d  CycleR: %d  Hybrid: %d", mode, cycle, cycleR, hybrid);
+    snprintf(buf, sizeof(buf),"Mode: %d  Cycle: %d  CycleR: %d  Hybrid: %d", mode, cycle, cycleR, hybrid);
     // debug sceneDec and lowDec
-    // sprintf(buf, "Mode:%d Cycle:%d CycleR:%d Hybrid:%d sceneDec:%d lowDec:%d (%d%d%d%d%d%d%d:%d)", mode, cycle, cycleR, hybrid,
+    // snprintf(buf, sizeof(buf),"Mode:%d Cycle:%d CycleR:%d Hybrid:%d sceneDec:%d lowDec:%d (%d%d%d%d%d%d%d:%d)", mode, cycle, cycleR, hybrid,
     // sceneDec, lowDec, lowDecDebug0, lowDecDebug1, lowDecDebug2, lowDecDebug3, lowDecDebug4, lowDecDebug5, lowDecDebug6, lowDecDebug7);
   else
-    sprintf(buf, "Mode: %d  Cycle: %d  CycleR: %d  Hybrid: %d  #ofDecimations: %d (%d:%d)", mode, cycle, cycleR, hybrid, 
+    snprintf(buf, sizeof(buf),"Mode: %d  Cycle: %d  CycleR: %d  Hybrid: %d  #ofDecimations: %d (%d:%d)", mode, cycle, cycleR, hybrid, 
       num_of_decimations_in_display, num_of_decimations_till_display_end, cycleR - num_of_decimations_till_display_end);
   // #ofDecimations: 49 (2347:5432)
   // #ofDecimations: num_of_decimations_in_display (yyyy:CycleR-yyyy)

@@ -54,7 +54,7 @@ FieldDiff::FieldDiff(PClip _child, int _nt, bool _chroma, bool _display, bool _d
   nfrms = vi.num_frames - 1;
   if (debug)
   {
-    sprintf(buf, "FieldDiff:  %s by tritical\n", VERSION);
+    snprintf(buf, sizeof(buf),"FieldDiff:  %s by tritical\n", VERSION);
     OutputDebugString(buf);
   }
   child->SetCacheHints(CACHE_NOTHING, 0);
@@ -88,8 +88,8 @@ AVSValue FieldDiff::ConditionalFieldDiff(int n, IScriptEnvironment* env)
   }
   if (debug)
   {
-    if (sse) sprintf(buf, "FieldDiff:  Frame = %d  Diff = %" PRId64 " (sse)\n", n, diff);
-    else sprintf(buf, "FieldDiff:  Frame = %d  Diff = %" PRId64 " (sad)\n", n, diff);
+    if (sse) snprintf(buf, sizeof(buf),"FieldDiff:  Frame = %d  Diff = %" PRId64 " (sse)\n", n, diff);
+    else snprintf(buf, sizeof(buf),"FieldDiff:  Frame = %d  Diff = %" PRId64 " (sad)\n", n, diff);
     OutputDebugString(buf);
   }
   return double(diff); 
@@ -123,17 +123,17 @@ PVideoFrame __stdcall FieldDiff::GetFrame(int n, IScriptEnvironment *env)
 
   if (debug)
   {
-    if (sse) sprintf(buf, "FieldDiff:  Frame = %d  Diff = %" PRId64 " (sse)\n", n, diff);
-    else sprintf(buf, "FieldDiff:  Frame = %d  Diff = %" PRId64 " (sad)\n", n, diff);
+    if (sse) snprintf(buf, sizeof(buf),"FieldDiff:  Frame = %d  Diff = %" PRId64 " (sse)\n", n, diff);
+    else snprintf(buf, sizeof(buf),"FieldDiff:  Frame = %d  Diff = %" PRId64 " (sad)\n", n, diff);
     OutputDebugString(buf);
   }
   if (display)
   {
     env->MakeWritable(&src);
-    sprintf(buf, "FieldDiff %s by tritical", VERSION);
+    snprintf(buf, sizeof(buf),"FieldDiff %s by tritical", VERSION);
     Draw(src, 0, 0, buf, vi);
-    if (sse) sprintf(buf, "Frame = %d  Diff = %" PRId64 " (sse)", n, diff);
-    else sprintf(buf, "Frame = %d  Diff = %" PRId64 " (sad)", n, diff);
+    if (sse) snprintf(buf, sizeof(buf),"Frame = %d  Diff = %" PRId64 " (sse)", n, diff);
+    else snprintf(buf, sizeof(buf),"Frame = %d  Diff = %" PRId64 " (sad)", n, diff);
     Draw(src, 0, 1, buf, vi);
     return src;
   }

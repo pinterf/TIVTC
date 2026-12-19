@@ -839,7 +839,7 @@ PVideoFrame TDecimate::GetFrameMode3(int n, IScriptEnvironment *env, const Video
 
   if (retFrames <= -305)
   {
-    sprintf(buf, "Mode 3:  Last Actual Frame = %d", lastFrame);
+    snprintf(buf, sizeof(buf),"Mode 3:  Last Actual Frame = %d", lastFrame);
     Draw(dst, 2, 1, buf, vi2);
   }
   --retFrames;
@@ -866,7 +866,7 @@ PVideoFrame TDecimate::GetFrameMode4(int n, IScriptEnvironment *env, const Video
   double metricN = (metricU*100.0) / MAX_DIFF;
   if (debug)
   {
-    sprintf(buf, "TDecimate:  frame %d  metric = %3.2f  metricF =  %" PRIu64 " (%3.2f)", n, metricN, metricF,
+    snprintf(buf, sizeof(buf),"TDecimate:  frame %d  metric = %3.2f  metricF =  %" PRIu64 " (%3.2f)", n, metricN, metricF,
       (double)metricF*100.0 / (double)sceneDivU);
     OutputDebugString(buf);
   }
@@ -886,14 +886,14 @@ PVideoFrame TDecimate::GetFrameMode4(int n, IScriptEnvironment *env, const Video
     }
     env->MakeWritable(&src);
     if (blockN != -20) drawBox(src, blockx, blocky, blockN, xblocks, vi2);
-    sprintf(buf, "TDecimate %s by tritical", VERSION);
+    snprintf(buf, sizeof(buf),"TDecimate %s by tritical", VERSION);
     Draw(src, 0, 0, buf, vi2);
-    sprintf(buf, "Mode: 4 (metrics output)");
+    snprintf(buf, sizeof(buf),"Mode: 4 (metrics output)");
     Draw(src, 0, 1, buf, vi2);
-    sprintf(buf, "chroma = %s  denoise = %s", chroma ? "true" : "false",
+    snprintf(buf, sizeof(buf),"chroma = %s  denoise = %s", chroma ? "true" : "false",
       predenoise ? "true" : "false");
     Draw(src, 0, 2, buf, vi2);
-    sprintf(buf, "Frame %d:  %3.2f  %3.2f", n, metricN, (double)metricF*100.0 / (double)sceneDivU);
+    snprintf(buf, sizeof(buf),"Frame %d:  %3.2f  %3.2f", n, metricN, (double)metricF*100.0 / (double)sceneDivU);
     Draw(src, 0, 3, buf, vi2);
     return src;
   }
@@ -908,7 +908,7 @@ PVideoFrame TDecimate::GetFrameMode56(int n, IScriptEnvironment *env, const Vide
   int durDen = frame_duration_info[frame].second;
   if (debug)
   {
-    sprintf(buf, "TDecimate:  inframe = %d  useframe = %d  (mode = %d)", n, frame, mode);
+    snprintf(buf, sizeof(buf),"TDecimate:  inframe = %d  useframe = %d  (mode = %d)", n, frame, mode);
     OutputDebugString(buf);
   }
 
@@ -921,14 +921,14 @@ PVideoFrame TDecimate::GetFrameMode56(int n, IScriptEnvironment *env, const Vide
     else dst = clip2->GetFrame(frame, env);
     env->MakeWritable(&dst);
 
-    sprintf(buf, "TDecimate %s by tritical", VERSION);
+    snprintf(buf, sizeof(buf),"TDecimate %s by tritical", VERSION);
     Draw(dst, 0, 0, buf, vi2);
     if (mode == 5)
-      sprintf(buf, "Mode: %d (vfr)  Hybrid = %d", mode, hybrid);
+      snprintf(buf, sizeof(buf),"Mode: %d (vfr)  Hybrid = %d", mode, hybrid);
     else
-      sprintf(buf, "Mode: %d (120fps -> vfr)", mode); // mode 6
+      snprintf(buf, sizeof(buf),"Mode: %d (120fps -> vfr)", mode); // mode 6
     Draw(dst, 0, 1, buf, vi2);
-    sprintf(buf, "inframe = %d  useframe = %d", n, frame);
+    snprintf(buf, sizeof(buf),"inframe = %d  useframe = %d", n, frame);
     Draw(dst, 0, 2, buf, vi2);
     return dst;
   }
@@ -1473,7 +1473,7 @@ bool TDecimate::checkForObviousDecFrame(Cycle &p, Cycle &c, Cycle &n)
   if (saved != cp && saved != cn) return false;
   if (debug)
   {
-    sprintf(buf, "TDecimate:  obvious dec frame found  %d - %d!\n", saved, c.frameSO);
+    snprintf(buf, sizeof(buf),"TDecimate:  obvious dec frame found  %d - %d!\n", saved, c.frameSO);
     OutputDebugString(buf);
   }
   c.decimate[saved] = c.decimate2[saved] = 1;
@@ -1514,7 +1514,7 @@ int TDecimate::checkForD2VDecFrame(Cycle &p, Cycle &c, Cycle &n)
   if (v != 1 || (savedV != savedM && savedV != savedL)) return -20;
   if (debug)
   {
-    sprintf(buf, "TDecimate:  d2v dec frame found  %d - %d!\n", savedV, c.frameSO);
+    snprintf(buf, sizeof(buf),"TDecimate:  d2v dec frame found  %d - %d!\n", savedV, c.frameSO);
     OutputDebugString(buf);
   }
   return savedV;
@@ -1609,7 +1609,7 @@ bool TDecimate::checkForTwoDropLongestString(Cycle &p, Cycle &c, Cycle &n)
     c.decSet = true;
     if (debug)
     {
-      sprintf(buf, "TDecimate:  drop two frames longest string  %d:%d - %d!\n", c1, c2, c.frameSO);
+      snprintf(buf, sizeof(buf),"TDecimate:  drop two frames longest string  %d:%d - %d!\n", c1, c2, c.frameSO);
       OutputDebugString(buf);
     }
   }
@@ -1744,7 +1744,7 @@ void TDecimate::mostSimilarDecDecision(Cycle &p, Cycle &c, Cycle &n, IScriptEnvi
         c.decSet = true;
         if (debug)
         {
-          sprintf(buf, "TDecimate:  drop two frames most similar  %d:%d - %d!\n", savedc1, savedc2, c.frameSO);
+          snprintf(buf, sizeof(buf),"TDecimate:  drop two frames most similar  %d:%d - %d!\n", savedc1, savedc2, c.frameSO);
           OutputDebugString(buf);
         }
       }
@@ -1892,7 +1892,7 @@ void TDecimate::findDupStrings(Cycle &p, Cycle &c, Cycle &n, IScriptEnvironment 
       c.decimate[c1] = c.decimate2[c1] = 1;
       if (debug)
       {
-        sprintf(buf, "TDecimate:  usecp case %d - %d!\n", usecp, c.frameSO);
+        snprintf(buf, sizeof(buf),"TDecimate:  usecp case %d - %d!\n", usecp, c.frameSO);
         OutputDebugString(buf);
       }
       c.decSet = true;
@@ -1905,7 +1905,7 @@ void TDecimate::findDupStrings(Cycle &p, Cycle &c, Cycle &n, IScriptEnvironment 
       c.decimate[c2] = c.decimate2[c2] = 1;
       if (debug)
       {
-        sprintf(buf, "TDecimate:  usecp case %d - %d!\n", usecp, c.frameSO);
+        snprintf(buf, sizeof(buf),"TDecimate:  usecp case %d - %d!\n", usecp, c.frameSO);
         OutputDebugString(buf);
       }
       c.decSet = true;
@@ -2923,7 +2923,7 @@ TDecimate::TDecimate(PClip _child, int _mode, int _cycleR, int _cycle, double _r
   }
   if (debug)
   {
-    sprintf(buf, "TDecimate:  %s by tritical\n", VERSION);
+    snprintf(buf, sizeof(buf),"TDecimate:  %s by tritical\n", VERSION);
     OutputDebugString(buf);
   }
   ecf = false;

@@ -408,17 +408,17 @@ int Cycle::sceneDetect(Cycle &prev, Cycle &next, uint64_t thresh)
 void Cycle::debugOutput()
 {
   char temp[256];
-  sprintf(temp, "Cycle:  length = %d  maxFrame = %d  size = %d\n", length, maxFrame, cycleSize);
+  snprintf(temp, sizeof(temp),"Cycle:  length = %d  maxFrame = %d  size = %d\n", length, maxFrame, cycleSize);
   OutputDebugString(temp);
-  sprintf(temp, "Cycle:  frame = %d   frameE = %d\n", frame, frameE);
+  snprintf(temp, sizeof(temp),"Cycle:  frame = %d   frameE = %d\n", frame, frameE);
   OutputDebugString(temp);
-  sprintf(temp, "Cycle:  cycleS = %d  cycleE = %d\n", cycleS, cycleE);
+  snprintf(temp, sizeof(temp),"Cycle:  cycleS = %d  cycleE = %d\n", cycleS, cycleE);
   OutputDebugString(temp);
-  sprintf(temp, "Cycle:  frameSO = %d frameEO = %d\n", frameSO, frameEO);
+  snprintf(temp, sizeof(temp),"Cycle:  frameSO = %d frameEO = %d\n", frameSO, frameEO);
   OutputDebugString(temp);
-  sprintf(temp, "Cycle:  offE = %d    type = %d  blend = %d  dupCount = %d\n", offE, type, blend, dupCount);
+  snprintf(temp, sizeof(temp),"Cycle:  offE = %d    type = %d  blend = %d  dupCount = %d\n", offE, type, blend, dupCount);
   OutputDebugString(temp);
-  sprintf(temp, "Cycle:  dupSet = %c  mSet = %c  lowSet = %c  decSet = %c  isfilmd2v = %c\n",
+  snprintf(temp, sizeof(temp),"Cycle:  dupSet = %c  mSet = %c  lowSet = %c  decSet = %c  isfilmd2v = %c\n",
     dupsSet ? 'T' : 'F', mSet ? 'T' : 'F', lowSet ? 'T' : 'F', decSet ? 'T' : 'F',
     isfilmd2v ? 'T' : 'F');
   OutputDebugString(temp);
@@ -429,10 +429,10 @@ void Cycle::debugMetrics(int _length)
   char temp[256];
   for (int x = 0; x < _length; ++x)
   {
-    sprintf(temp, "Cycle:  %d - %3.2f  %" PRIu64 "  %" PRIu64 "\n", x, diffMetricsN[x], diffMetricsU[x],
+    snprintf(temp, sizeof(temp),"Cycle:  %d - %3.2f  %" PRIu64 "  %" PRIu64 "\n", x, diffMetricsN[x], diffMetricsU[x],
       diffMetricsUF[x]);
     OutputDebugString(temp);
-    sprintf(temp, "Cycle:  %d - dup = %d  lowest = %d  decimate = %d  decimate2 = %d  match = %d  filmd2v = %d\n", x,
+    snprintf(temp, sizeof(temp),"Cycle:  %d - dup = %d  lowest = %d  decimate = %d  decimate2 = %d  match = %d  filmd2v = %d\n", x,
       dupArray[x], lowest[x], decimate[x], decimate2[x], match[x], filmd2v[x]);
     OutputDebugString(temp);
   }

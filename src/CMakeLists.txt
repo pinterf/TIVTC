@@ -188,8 +188,8 @@ ELSE()
     SET( CMAKE_SHARED_LINKER_FLAGS "-Wl,--enable-stdcall-fixup" )
   ELSE()
     if(APPLE)
-      # macOS uses Clang's linker, doesn't like --no-undefined
-      SET( CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-undefined,error" )
+      # -undefined error is already default on macOS Clang's linker, the line below is not needed
+      # SET( CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-undefined,error" )
     else()
       if(GNUC)
         # make sure there are no undefined symbols

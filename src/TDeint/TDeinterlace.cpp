@@ -510,9 +510,9 @@ TDeinterlace::TDeinterlace(PClip _child, int _mode, int _order, int _field, int 
 
   if (debug)
   {
-    sprintf(buf, "TDeint:  %s (%s) by tritical\n", TDEINT_VERSION, TDEINT_DATE);
+    snprintf(buf, sizeof(buf),"TDeint:  %s (%s) by tritical\n", TDEINT_VERSION, TDEINT_DATE);
     OutputDebugString(buf);
-    sprintf(buf, "TDeint:  mode = %d (%s)\n", mode, mode == 0 ? "normal - same rate" :
+    snprintf(buf, sizeof(buf),"TDeint:  mode = %d (%s)\n", mode, mode == 0 ? "normal - same rate" :
       mode == 1 ? "bob - double rate" : mode == -2 ? "upsize - ELA" : "upsize - ELA-2");
     OutputDebugString(buf);
   }

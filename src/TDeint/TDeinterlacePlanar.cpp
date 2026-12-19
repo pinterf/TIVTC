@@ -85,7 +85,7 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
         {
           if (debug)
           {
-            sprintf(buf, "TDeint:  frame %d:  not deinterlacing\n", n);
+            snprintf(buf, sizeof(buf),"TDeint:  frame %d:  not deinterlacing\n", n);
             OutputDebugString(buf);
           }
           if (map > 0)
@@ -104,7 +104,7 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
     {
       if (debug)
       {
-        sprintf(buf, "TDeint2:  frame %d:  not deinterlacing\n", n);
+        snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  not deinterlacing\n", n);
         OutputDebugString(buf);
       }
       if (map > 0)
@@ -116,7 +116,7 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
   {
     if (debug)
     {
-      sprintf(buf, "TDeint2:  frame %d:  not deinterlacing (HINTS)\n", n);
+      snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  not deinterlacing (HINTS)\n", n);
       OutputDebugString(buf);
     }
     if (map > 0)
@@ -130,7 +130,7 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
     {
       if (debug)
       {
-        sprintf(buf, "TDeint:  frame %d:  not deinterlacing (full = false, MIC = %d)\n", n, MIC);
+        snprintf(buf, sizeof(buf),"TDeint:  frame %d:  not deinterlacing (full = false, MIC = %d)\n", n, MIC);
         OutputDebugString(buf);
       }
       if (map > 0)
@@ -139,7 +139,7 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
     }
     else if (debug)
     {
-      sprintf(buf, "TDeint2:  frame %d:  deinterlacing (full = false, MIC = %d)\n", n, MIC);
+      snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  deinterlacing (full = false, MIC = %d)\n", n, MIC);
       OutputDebugString(buf);
     }
   }
@@ -185,9 +185,9 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
     rmatch = getMatch(accumPn, accumNn, accumPm, accumNm);
     if (debug)
     {
-      sprintf(buf, "TDeint2:  frame %d:  accumPn = %u  accumNn = %u\n", n, accumPn, accumNn);
+      snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  accumPn = %u  accumNn = %u\n", n, accumPn, accumNn);
       OutputDebugString(buf);
-      sprintf(buf, "TDeint2:  frame %d:  accumPm = %u  accumNm = %u\n", n, accumPm, accumNm);
+      snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  accumPm = %u  accumNm = %u\n", n, accumPm, accumNm);
       OutputDebugString(buf);
     }
   }
@@ -200,7 +200,7 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
     {
       if (debug)
       {
-        sprintf(buf, "TDeint2:  frame %d:  weaved with %s (tryWeave, MIC = %d)\n", n,
+        snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  weaved with %s (tryWeave, MIC = %d)\n", n,
           field^order ? (rmatch == 0 ? "CURR" : "NEXT") :
           (rmatch == 1 ? "CURR" : "PREV"), MIC);
         OutputDebugString(buf);
@@ -213,7 +213,7 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
     }
     else if (debug)
     {
-      sprintf(buf, "TDeint2:  frame %d:  not weaving (tryWeave, MIC = %d)\n", n, MIC);
+      snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  not weaving (tryWeave, MIC = %d)\n", n, MIC);
       OutputDebugString(buf);
     }
   }
@@ -358,10 +358,10 @@ PVideoFrame TDeinterlace::GetFramePlanar(int n, IScriptEnvironment* env, bool &w
     TDeinterlace::putHint(vi, dst, passHint, field);
   if (debug)
   {
-    sprintf(buf, "TDeint2:  frame %d:  field = %s (%d)  order = %s (%d)\n", n,
+    snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  field = %s (%d)  order = %s (%d)\n", n,
       field == 1 ? "interp bottom" : "interp top", field, order == 1 ? "tff" : "bff", order);
     OutputDebugString(buf);
-    sprintf(buf, "TDeint2:  frame %d:  mthreshL = %d  mthreshC = %d  type = %d\n", n,
+    snprintf(buf, sizeof(buf),"TDeint2:  frame %d:  mthreshL = %d  mthreshC = %d  type = %d\n", n,
       mthreshL, mthreshC, type);
     OutputDebugString(buf);
   }

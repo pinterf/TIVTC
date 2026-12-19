@@ -85,7 +85,7 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
   int scndT = (mode == 2 || mode == 6) ? (field^order ? 3 : 4) : (field^order ? 0 : 2);
   if (debug)
   {
-    sprintf(buf, "TFM:  ----------------------------------------\n");
+    snprintf(buf, sizeof(buf),"TFM:  ----------------------------------------\n");
     OutputDebugString(buf);
   }
   if (getMatchOvr(n, fmatch, combed, d2vmatch,
@@ -136,30 +136,30 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
     if (debug)
     {
       char buft[20];
-      if (mics[fmatch] < 0) sprintf(buft, "N/A");
-      else sprintf(buft, "%d", mics[fmatch]);
-      sprintf(buf, "TFM:  frame %d  - final match = %c %s  MIC = %s  (OVR)\n", n, MTC(fmatch),
+      if (mics[fmatch] < 0) snprintf(buft, sizeof(buft), "N/A");
+      else snprintf(buft, sizeof(buft), "%d", mics[fmatch]);
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - final match = %c %s  MIC = %s  (OVR)\n", n, MTC(fmatch),
         d2vmatch ? "(D2V)" : "", buft);
       OutputDebugString(buf);
       if (micout > 0)
       {
         if (micout > 1)
-          sprintf(buf, "TFM:  frame %d  - mics: p = %d  c = %d  n = %d  b = %d  u = %d\n",
+          snprintf(buf, sizeof(buf),"TFM:  frame %d  - mics: p = %d  c = %d  n = %d  b = %d  u = %d\n",
             n, mics[0], mics[1], mics[2], mics[3], mics[4]);
         else
-          sprintf(buf, "TFM:  frame %d  - mics: p = %d  c = %d  n = %d\n",
+          snprintf(buf, sizeof(buf),"TFM:  frame %d  - mics: p = %d  c = %d  n = %d\n",
             n, mics[0], mics[1], mics[2]);
         OutputDebugString(buf);
       }
-      sprintf(buf, "TFM:  frame %d  - mode = %d  field = %d  order = %d  d2vfilm = %c\n", n, mode, field, order,
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - mode = %d  field = %d  order = %d  d2vfilm = %c\n", n, mode, field, order,
         d2vfilm ? 'T' : 'F');
       OutputDebugString(buf);
       if (combed != -1)
       {
-        if (combed == 1) sprintf(buf, "TFM:  frame %d  - CLEAN FRAME  (forced!)\n", n);
-        else if (combed == 5) sprintf(buf, "TFM:  frame %d  - COMBED FRAME  (forced!)\n", n);
-        else if (combed == 0) sprintf(buf, "TFM:  frame %d  - CLEAN FRAME\n", n);
-        else sprintf(buf, "TFM:  frame %d  - COMBED FRAME\n", n);
+        if (combed == 1) snprintf(buf, sizeof(buf),"TFM:  frame %d  - CLEAN FRAME  (forced!)\n", n);
+        else if (combed == 5) snprintf(buf, sizeof(buf),"TFM:  frame %d  - COMBED FRAME  (forced!)\n", n);
+        else if (combed == 0) snprintf(buf, sizeof(buf),"TFM:  frame %d  - CLEAN FRAME\n", n);
+        else snprintf(buf, sizeof(buf),"TFM:  frame %d  - COMBED FRAME\n", n);
         OutputDebugString(buf);
       }
     }
@@ -244,7 +244,7 @@ d2vCJump:
   {
     if (debug && lastMatch.frame != n && n != 0)
     {
-      sprintf(buf, "TFM:  mode 7 - non-linear access detected!\n");
+      snprintf(buf, sizeof(buf),"TFM:  mode 7 - non-linear access detected!\n");
       OutputDebugString(buf);
     }
     combed = 0;
@@ -503,30 +503,30 @@ d2vCJump:
   if (debug)
   {
     char buft[20];
-    if (mics[fmatch] < 0) sprintf(buft, "N/A");
-    else sprintf(buft, "%d", mics[fmatch]);
-    sprintf(buf, "TFM:  frame %d  - final match = %c  MIC = %s\n", n, MTC(fmatch), buft);
+    if (mics[fmatch] < 0) snprintf(buft, sizeof(buft), "N/A");
+    else snprintf(buft, sizeof(buft), "%d", mics[fmatch]);
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - final match = %c  MIC = %s\n", n, MTC(fmatch), buft);
     OutputDebugString(buf);
     if (micout > 0 || (micmatching > 0 && mics[0] != -20 && mics[1] != -20 && mics[2] != -20
       && mics[3] != -20 && mics[4] != -20))
     {
       if (micout > 1 || micmatching > 0)
-        sprintf(buf, "TFM:  frame %d  - mics: p = %d  c = %d  n = %d  b = %d  u = %d\n",
+        snprintf(buf, sizeof(buf),"TFM:  frame %d  - mics: p = %d  c = %d  n = %d  b = %d  u = %d\n",
           n, mics[0], mics[1], mics[2], mics[3], mics[4]);
       else
-        sprintf(buf, "TFM:  frame %d  - mics: p = %d  c = %d  n = %d\n",
+        snprintf(buf, sizeof(buf),"TFM:  frame %d  - mics: p = %d  c = %d  n = %d\n",
           n, mics[0], mics[1], mics[2]);
       OutputDebugString(buf);
     }
-    sprintf(buf, "TFM:  frame %d  - mode = %d  field = %d  order = %d  d2vfilm = %c\n", n, mode, field, order,
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - mode = %d  field = %d  order = %d  d2vfilm = %c\n", n, mode, field, order,
       d2vfilm ? 'T' : 'F');
     OutputDebugString(buf);
     if (combed != -1)
     {
-      if (combed == 1) sprintf(buf, "TFM:  frame %d  - CLEAN FRAME  (forced!)\n", n);
-      else if (combed == 5) sprintf(buf, "TFM:  frame %d  - COMBED FRAME  (forced!)\n", n);
-      else if (combed == 0) sprintf(buf, "TFM:  frame %d  - CLEAN FRAME\n", n);
-      else sprintf(buf, "TFM:  frame %d  - COMBED FRAME\n", n);
+      if (combed == 1) snprintf(buf, sizeof(buf),"TFM:  frame %d  - CLEAN FRAME  (forced!)\n", n);
+      else if (combed == 5) snprintf(buf, sizeof(buf),"TFM:  frame %d  - COMBED FRAME  (forced!)\n", n);
+      else if (combed == 0) snprintf(buf, sizeof(buf),"TFM:  frame %d  - CLEAN FRAME\n", n);
+      else snprintf(buf, sizeof(buf),"TFM:  frame %d  - COMBED FRAME\n", n);
       OutputDebugString(buf);
     }
   }
@@ -619,7 +619,7 @@ void TFM::checkmm_dual(int& cmatch, int m1, int m2,
   {
     if (debug)
     {
-      sprintf(buf, "TFM:  frame %d  - micmatching override:  %c (%d) to %c (%d)\n", n,
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - micmatching override:  %c (%d) to %c (%d)\n", n,
         MTC(m1), mics[m1], MTC(m2), mics[m2]);
       OutputDebugString(buf);
     }
@@ -679,7 +679,7 @@ void TFM::checkmm(int &cmatch, int m1, int m2, PVideoFrame &dst, int &dfrm, PVid
   {
     if (debug)
     {
-      sprintf(buf, "TFM:  frame %d  - micmatching override:  %c (%d) to %c (%d)\n", n,
+      snprintf(buf, sizeof(buf),"TFM:  frame %d  - micmatching override:  %c (%d) to %c (%d)\n", n,
         MTC(m1), mics[m1], MTC(m2), mics[m2]);
       OutputDebugString(buf);
     }
@@ -693,7 +693,7 @@ void TFM::micChange(int n, int m1, int m2, PVideoFrame &dst, PVideoFrame &prv,
 {
   if (debug)
   {
-    sprintf(buf, "TFM:  frame %d  - micmatching override:  %c to %c\n", n,
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - micmatching override:  %c to %c\n", n,
       MTC(m1), MTC(m2));
     OutputDebugString(buf);
   }
@@ -710,7 +710,7 @@ void TFM::micChange_dual(int n, int m1, int m2,
 {
   if (debug)
   {
-    sprintf(buf, "TFM:  frame %d  - micmatching override:  %c to %c\n", n,
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - micmatching override:  %c to %c\n", n,
       MTC(m1), MTC(m2));
     OutputDebugString(buf);
   }
@@ -729,18 +729,18 @@ void TFM::writeDisplay(PVideoFrame &dst, const VideoInfo& vi_disp, int n, int fm
   {
     drawBox(dst, blockx, blocky, blockN, xblocks, vi_disp);
   }
-  sprintf(buf, "TFM %s by tritical ", VERSION);
+  snprintf(buf, sizeof(buf),"TFM %s by tritical ", VERSION);
   Draw(dst, 0, 0, buf, vi_disp);
   if (PP > 0)
-    sprintf(buf, "order = %d  field = %d  mode = %d  MI = %d ", order, field, mode, MI);
+    snprintf(buf, sizeof(buf),"order = %d  field = %d  mode = %d  MI = %d ", order, field, mode, MI);
   else
-    sprintf(buf, "order = %d  field = %d  mode = %d ", order, field, mode);
+    snprintf(buf, sizeof(buf),"order = %d  field = %d  mode = %d ", order, field, mode);
   Draw(dst, 0, 1, buf, vi_disp);
-  if (!over && !d2vmatch) sprintf(buf, "frame: %d  match = %c %s", n, MTC(fmatch),
+  if (!over && !d2vmatch) snprintf(buf, sizeof(buf),"frame: %d  match = %c %s", n, MTC(fmatch),
     ((ubsco || mmsco || flags == 5) && checkSceneChange(prv, src, nxt, n)) ? " (SC) " : "");
-  else if (d2vmatch) sprintf(buf, "frame: %d  match = %c (D2V) %s", n, MTC(fmatch),
+  else if (d2vmatch) snprintf(buf, sizeof(buf),"frame: %d  match = %c (D2V) %s", n, MTC(fmatch),
     ((ubsco || mmsco || flags == 5) && checkSceneChange(prv, src, nxt, n)) ? " (SC) " : "");
-  else sprintf(buf, "frame: %d  match = %c (OVR) %s", n, MTC(fmatch),
+  else snprintf(buf, sizeof(buf),"frame: %d  match = %c (OVR) %s", n, MTC(fmatch),
     ((ubsco || mmsco || flags == 5) && checkSceneChange(prv, src, nxt, n)) ? " (SC) " : "");
   Draw(dst, 0, 2, buf, vi_disp);
   int i = 3;
@@ -749,31 +749,31 @@ void TFM::writeDisplay(PVideoFrame &dst, const VideoInfo& vi_disp, int n, int fm
   {
     if (micout == 1 && mics[0] != -20 && mics[1] != -20 && mics[2] != -20 && micmatching == 0)
     {
-      sprintf(buf, "MICS:  p = %d  c = %d  n = %d ", mics[0], mics[1], mics[2]);
+      snprintf(buf, sizeof(buf),"MICS:  p = %d  c = %d  n = %d ", mics[0], mics[1], mics[2]);
       Draw(dst, 0, i, buf, vi_disp);
       ++i;
     }
     else if ((micout == 2 && mics[0] != -20 && mics[1] != -20 && mics[2] != -20 &&
       mics[3] != -20 && mics[4] != -20) || micmatching > 0)
     {
-      sprintf(buf, "MICS:  p = %d  c = %d  n = %d ", mics[0], mics[1], mics[2]);
+      snprintf(buf, sizeof(buf),"MICS:  p = %d  c = %d  n = %d ", mics[0], mics[1], mics[2]);
       Draw(dst, 0, i, buf, vi_disp);
       ++i;
-      sprintf(buf, "       b = %d  u = %d ", mics[3], mics[4]);
+      snprintf(buf, sizeof(buf),"       b = %d  u = %d ", mics[3], mics[4]);
       Draw(dst, 0, i, buf, vi_disp);
       ++i;
     }
   }
   if (combed != -1)
   {
-    if (combed == 1) sprintf(buf, "PP = %d  CLEAN FRAME (forced!) ", PP);
-    else if (combed == 5) sprintf(buf, "PP = %d  COMBED FRAME  (forced!) ", PP);
-    else if (combed == 0) sprintf(buf, "PP = %d  CLEAN FRAME ", PP);
-    else sprintf(buf, "PP = %d  COMBED FRAME ", PP);
+    if (combed == 1) snprintf(buf, sizeof(buf),"PP = %d  CLEAN FRAME (forced!) ", PP);
+    else if (combed == 5) snprintf(buf, sizeof(buf),"PP = %d  COMBED FRAME  (forced!) ", PP);
+    else if (combed == 0) snprintf(buf, sizeof(buf),"PP = %d  CLEAN FRAME ", PP);
+    else snprintf(buf, sizeof(buf),"PP = %d  COMBED FRAME ", PP);
     if (mics[fmatch] >= 0)
     {
       char buft[20];
-      sprintf(buft, " MIC = %d ", mics[fmatch]);
+      snprintf(buft, sizeof(buft), " MIC = %d ", mics[fmatch]);
       strcat(buf, buft);
     }
     Draw(dst, 0, i, buf, vi_disp);
@@ -781,7 +781,7 @@ void TFM::writeDisplay(PVideoFrame &dst, const VideoInfo& vi_disp, int n, int fm
   }
   if (d2vpercent >= 0.0)
   {
-    sprintf(buf, "%3.1f%s FILM (D2V) ", d2vpercent, "%");
+    snprintf(buf, sizeof(buf),"%3.1f%s FILM (D2V) ", d2vpercent, "%");
     Draw(dst, 0, i, buf, vi_disp);
   }
   /* VS: debug text is not drawn on screen but put into frame property. Kept for reference
@@ -1288,9 +1288,9 @@ int TFM::compareFields_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame &nxt
   }
   if (debug)
   {
-    sprintf(buf, "TFM:  frame %d  - comparing %c to %c\n", n, MTC(match1), MTC(match2));
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - comparing %c to %c\n", n, MTC(match1), MTC(match2));
     OutputDebugString(buf);
-    sprintf(buf, "TFM:  frame %d  - nmatches:  %d vs %d (%3.1f)  mmatches:  %d vs %d (%3.1f)\n", n,
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - nmatches:  %d vs %d (%3.1f)  mmatches:  %d vs %d (%3.1f)\n", n,
       norm1, norm2, c1, mtn1, mtn2, c2);
     OutputDebugString(buf);
   }
@@ -1705,9 +1705,9 @@ int TFM::compareFieldsSlow_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame 
   }
   if (debug)
   {
-    sprintf(buf, "TFM:  frame %d  - comparing %c to %c  (SLOW 1)\n", n, MTC(match1), MTC(match2));
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - comparing %c to %c  (SLOW 1)\n", n, MTC(match1), MTC(match2));
     OutputDebugString(buf);
-    sprintf(buf, "TFM:  frame %d  - nmatches:  %d vs %d (%3.1f)  mmatches:  %d vs %d (%3.1f)\n", n,
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - nmatches:  %d vs %d (%3.1f)  mmatches:  %d vs %d (%3.1f)\n", n,
       norm1, norm2, c1, mtn1, mtn2, c2);
     OutputDebugString(buf);
   }
@@ -2519,9 +2519,9 @@ int TFM::compareFieldsSlow2_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame
   }
   if (debug)
   {
-    sprintf(buf, "TFM:  frame %d  - comparing %c to %c  (SLOW 2)\n", n, MTC(match1), MTC(match2));
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - comparing %c to %c  (SLOW 2)\n", n, MTC(match1), MTC(match2));
     OutputDebugString(buf);
-    sprintf(buf, "TFM:  frame %d  - nmatches:  %d vs %d (%3.1f)  mmatches:  %d vs %d (%3.1f)\n", n,
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - nmatches:  %d vs %d (%3.1f)  mmatches:  %d vs %d (%3.1f)\n", n,
       norm1, norm2, c1, mtn1, mtn2, c2);
     OutputDebugString(buf);
   }
@@ -2710,7 +2710,7 @@ bool TFM::checkSceneChange_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame 
   
   if (debug)
   {
-    sprintf(buf, "TFM:  frame %d  - diffp = %u   diffn = %u  diffmaxsc = %u  %c\n", n, (unsigned int)diffp, (unsigned int)diffn, (unsigned int)diffmaxsc,
+    snprintf(buf, sizeof(buf),"TFM:  frame %d  - diffp = %u   diffn = %u  diffmaxsc = %u  %c\n", n, (unsigned int)diffp, (unsigned int)diffn, (unsigned int)diffmaxsc,
       (diffp > diffmaxsc || diffn > diffmaxsc) ? 'T' : 'F');
     OutputDebugString(buf);
   }
@@ -3032,7 +3032,7 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
   }
   if (debug)
   {
-    sprintf(buf, "TFM:  %s by tritical\n", VERSION);
+    snprintf(buf, sizeof(buf),"TFM:  %s by tritical\n", VERSION);
     OutputDebugString(buf);
   }
 
@@ -3171,7 +3171,7 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
       firstLine = 0;
       if (debug)
       {
-        sprintf(buf, "TFM:  successfully opened input file.  Field defaulting to - %s.\n",
+        snprintf(buf, sizeof(buf),"TFM:  successfully opened input file.  Field defaulting to - %s.\n",
           fieldt == 0 ? "bottom" : "top");
         OutputDebugString(buf);
       }
@@ -3191,7 +3191,7 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
             else if (_strnicmp(linein, "field = bottom", 14) == 0) { fieldt = 0; changed = true; }
             if (debug && changed)
             {
-              sprintf(buf, "TFM:  detected field for input file - %s.\n",
+              snprintf(buf, sizeof(buf),"TFM:  detected field for input file - %s.\n",
                 fieldt == 0 ? "bottom" : "top");
               OutputDebugString(buf);
             }
@@ -3387,7 +3387,7 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
       {
         if (debug)
         {
-          sprintf(buf, "TFM:  successfully opened ovr file.  Field defaulting to - %s.\n",
+          snprintf(buf, sizeof(buf),"TFM:  successfully opened ovr file.  Field defaulting to - %s.\n",
             fieldt == 0 ? "bottom" : "top");
           OutputDebugString(buf);
         }
@@ -3407,7 +3407,7 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
               else if (_strnicmp(linein, "field = bottom", 14) == 0) { fieldt = 0; changed = true; }
               if (debug && changed)
               {
-                sprintf(buf, "TFM:  detected field for ovr file - %s.\n",
+                snprintf(buf, sizeof(buf),"TFM:  detected field for ovr file - %s.\n",
                   fieldt == 0 ? "bottom" : "top");
                 OutputDebugString(buf);
               }
@@ -3866,7 +3866,7 @@ TFM::~TFM()
           if (outArray[h] & FILE_ENTRY)
           {
             match = (outArray[h] & 0x07);
-            sprintf(tempBuf, "%d %c", h, MTC(match));
+            snprintf(tempBuf, sizeof(tempBuf), "%d %c", h, MTC(match));
             if (outArray[h] & 0x20)
             {
               if (outArray[h] & 0x10) strcat(tempBuf, " +");
@@ -3875,15 +3875,15 @@ TFM::~TFM()
             if (outArray[h] & FILE_D2V) strcat(tempBuf, " 1");
             if (moutArray.size() && moutArray[h] != -1)
             {
-              sprintf(tb2, " [%d]", moutArray[h]);
+              snprintf(tb2, sizeof(tb2), " [%d]", moutArray[h]);
               strcat(tempBuf, tb2);
             }
             if (moutArrayE.size())
             {
               int th = h*sn;
-              if (sn == 3) sprintf(tb2, " (%d %d %d)", moutArrayE[th + 0],
+              if (sn == 3) snprintf(tb2, sizeof(tb2), " (%d %d %d)", moutArrayE[th + 0],
                 moutArrayE[th + 1], moutArrayE[th + 2]);
-              else sprintf(tb2, " (%d %d %d %d %d)", moutArrayE[th + 0],
+              else snprintf(tb2, sizeof(tb2), " (%d %d %d %d %d)", moutArrayE[th + 0],
                 moutArrayE[th + 1], moutArrayE[th + 2], moutArrayE[th + 3],
                 moutArrayE[th + 4]);
               strcat(tempBuf, tb2);
