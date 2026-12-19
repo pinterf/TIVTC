@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+jobs:
+  windows-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+        with:
+          msbuild-architecture: x64
+
+      - name: Build TIVTC.sln (Release|x64)
+        shell: cmd
+        working-directory: src
+        run: |
+          msbuild TIVTC.sln /p:Configuration=Release /p:Platform=x64 /m
+
+      - name: Show build output
+        shell: pwsh
+        run: Get-ChildItem -Recurse src -Include *.dll,*.lib | Select-Object FullName
+
+  windows-mingw:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSYS2 (MinGW-w64 x86_64)
+        uses: msys2/setup-msys2@v2
+        with:
+          update: true
+          install: mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake mingw-w64-x86_64-make
+
+      - name: Configure and build (MinGW Makefiles)
+        shell: msys2 {0}
+        working-directory: src
+        run: |
+          cmake -S . -B build -G "MinGW Makefiles" -DENABLE_INTEL_SIMD:bool=on
+          cmake --build build --config Release
+
+      - name: Show build output
+        shell: pwsh
+        run: Get-ChildItem -Recurse src/build -Include *.dll | Select-Object FullName
+
+  ubuntu-gcc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure and build
+        working-directory: src
+        run: |
+          cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=1
+          cmake --build build
+
+      - name: Show build output
+        run: ls -l src/build/TIVTC/libtivtc.so src/build/TDeint/libtdeint.so
+
+  macos-clang:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure and build
+        working-directory: src
+        run: |
+          cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=1
+          cmake --build build
+
+      - name: Show build output
+        run: ls -l src/build/TIVTC/libtivtc.dylib src/build/TDeint/libtdeint.dylib
