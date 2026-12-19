@@ -62,10 +62,12 @@ B.)  BASIC PARAMETERS:
         accurate field matching to occur. Possible values:
 
            -1 = auto
-                - if "_FieldBased" frame property exists:
+                - if "_FieldBased" frame property gives the field order:
                   * 0 (bff) if _FieldBased = 1 (BottomFieldFirst)
-                  * 1 (tff) if _FieldBased = 2 (TopFieldFirst) or 0 (Progressive)
-                - no frame property found: use avisynth's internal parity value
+                  * 1 (tff) if _FieldBased = 2 (TopFieldFirst)
+                - otherwise (no frame property, _FieldBased = 0 (Progressive) or other value):
+                  use avisynth's internal parity value (AssumeTFF/AssumeBFF)
+                  Before v1.0.12 _FieldBased = 0 was taken as tff.
             0 = bottom field first (bff)
             1 = top field first (tff)
 
@@ -939,7 +941,7 @@ G.) FRAME PROPERTY SUPPORT
         A filter that deinterlaces such frames later and takes the field order from _FieldBased
         will see "progressive": give that filter the field order explicitly (or use
         AssumeTFF/AssumeBFF if it uses the clip parity).
-        Note: TFM itself treats _FieldBased=0 as top field first when order=-1.
+        A following TFM with order=-1 then uses the clip parity (since v1.0.12).
       Frame properties read by TFM and TDecimate: TFMMatch, TFMD2VFilm, TFMField
       Frame properties read by TFMPP: TFMField, _Combed
       Frame properties set by TDecimate (since TDecimate v1.0.11, pack v1.0.29):
@@ -973,6 +975,8 @@ H.)  CHANGE LIST:
     20261218  v1.0.12 (part of v1.0.33 package)
         - Set _FieldBased=0 (progressive) on output frames, the source's field order no longer
           passes through (#36)
+        - order=-1: _FieldBased = 0 (progressive) no longer means top field first, the field order
+          comes from the clip parity then, like when there is no _FieldBased. Only 1 and 2 are used.
 
     20260818  v1.0.11 (part of v1.0.32 package)
         - Fix hbd crash, regression in buildDiffMapPlane_Planar

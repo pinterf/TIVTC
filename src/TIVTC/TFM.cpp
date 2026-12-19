@@ -78,29 +78,8 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
   MI = MI_origSaved;
   getSettingOvr(n); // process overrides
 
-  if (order == -1) {
-    // frame property precedence
-    if (has_at_least_v8) {
-      const AVSMap* props = env->getFramePropsRO(src);
-      int err;
-
-      int64_t field_based = env->propGetInt(props, "_FieldBased", 0, &err);
-      if (err) { // prop not present
-        order = child->GetParity(n) ? 1 : 0; // fallback to traditional Avisynth
-        /* VapourSynth port case: strict frame prop dependency
-          env->ThrowError("TFM: Couldn't find the '_FieldBased' frame property. The 'order' parameter must be used.");
-          In Avisynth we have Parity info
-        */
-      }
-      else {
-        /// Pretend it's top field first when it says progressive?
-        order = (field_based == TopFieldFirst || field_based == Progressive);
-      }
-    }
-    else {
-      order = child->GetParity(n) ? 1 : 0; // no frame prop support
-    }
-  }
+  if (order == -1)
+    order = getOrderAuto(src, n, env);
   if (field == -1) field = order;
   int frstT = field^order ? 2 : 0;
   int scndT = (mode == 2 || mode == 6) ? (field^order ? 3 : 4) : (field^order ? 0 : 2);
@@ -2815,6 +2794,24 @@ void TFM::createWeaveFrame(PVideoFrame &dst, PVideoFrame &prv, PVideoFrame &src,
   cfrm = match;
 }
 
+// order=-1: field order of frame n. _FieldBased is used only when it gives an order
+// (1: bottom field first, 2: top field first). Progressive (0), missing or other values
+// say nothing about the order: fall back to the clip parity (AssumeTFF/AssumeBFF),
+// like VapourSynth's VFM falls back to its order parameter.
+// (Before v1.0.12 _FieldBased=0 was taken as top field first.)
+int TFM::getOrderAuto(const PVideoFrame& frame, int n, IScriptEnvironment* env) const
+{
+  if (has_at_least_v8 && frame) {
+    int err;
+    const int64_t field_based = env->propGetInt(env->getFramePropsRO(frame), "_FieldBased", 0, &err);
+    if (!err) {
+      if (field_based == TopFieldFirst) return 1;
+      if (field_based == BottomFieldFirst) return 0;
+    }
+  }
+  return child->GetParity(n) ? 1 : 0;
+}
+
 // Field matched output is progressive: do not let the source's field order (_FieldBased 1 or 2)
 // pass through to the next filters (issue #36). Set on every frame, like VapourSynth's VFM;
 // frames still combed are marked by _Combed.
@@ -3098,28 +3095,8 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
   if (fieldO == -1)
   {
     if (order == -1) {
-       if(has_at_least_v8) {
-         char error[512] = "TFM: Couldn't fetch the first frame from the input clip to determine the clip's field order. Reason: ";
-         size_t len = strlen(error);
-
-         PVideoFrame first_frame = child->GetFrame(0, env);
-         const AVSMap *props = env->getFramePropsRO(first_frame);
-
-         int err;
-         int64_t field_based = env->propGetInt(props, "_FieldBased", 0, &err);
-         if (err) {
-            fieldO = child->GetParity(0) ? 1 : 0; // fallback to traditional Avisynth
-            /* VS case: strict frame prop dependency
-            env->ThrowError("TFM: Couldn't find the '_FieldBased' frame property. The 'order' parameter must be used.");
-            */
-         }
-         else {
-        /// Pretend it's top field first when it says progressive?
-         fieldO = (field_based == TopFieldFirst || field_based == Progressive);
-          }
-        } else {
-          fieldO = child->GetParity(0) ? 1 : 0; // no frameprop support, old method
-        }
+      PVideoFrame first_frame = has_at_least_v8 ? child->GetFrame(0, env) : nullptr;
+      fieldO = getOrderAuto(first_frame, 0, env);
 
     }
     else fieldO = order;

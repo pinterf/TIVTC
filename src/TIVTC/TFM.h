@@ -211,6 +211,7 @@ private:
 
   void putFrameProperties(PVideoFrame& dst, int match, int combed, bool d2vfilm, const int mics[5], IScriptEnvironment* env) const;
   void setFieldBasedProgressive(PVideoFrame& dst, IScriptEnvironment* env) const;
+  int getOrderAuto(const PVideoFrame& frame, int n, IScriptEnvironment* env) const;
 
   void putHint(const VideoInfo &vi, PVideoFrame& dst, int match, int combed, bool d2vfilm);
   template<typename pixel_t>
