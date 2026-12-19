@@ -192,7 +192,7 @@ void checkCombedPlanarAnalyze_core(const VideoInfo& vi, int cthresh, bool chroma
       cmkp += cmk_pitch;
       // middle Height - 2
       const int lines_to_process = Height - 2;
-      if (use_sse2)
+      /*if (use_sse2)
       {
         if constexpr (sizeof(pixel_t) == 1)
           check_combing_SSE2_Metric1(srcp, cmkp, Width, lines_to_process, src_pitch, cmk_pitch, cthreshsq);
@@ -201,7 +201,7 @@ void checkCombedPlanarAnalyze_core(const VideoInfo& vi, int cthresh, bool chroma
         // fixme: write SIMD? later. int64 inside.
         // check_combing_uint16_SSE2_Metric1(srcp, cmkp, Width, lines_to_process, src_pitch, cmk_pitch, cthreshsq);
       }
-      else
+      else*/
       {
         check_combing_c_Metric1<pixel_t, false, safeint_t>(srcp, cmkp, Width, lines_to_process, src_pitch, cmk_pitch, cthreshsq);
       }
@@ -235,7 +235,7 @@ template void checkCombedPlanarAnalyze_core<uint8_t>(const VideoInfo& vi, int ct
 template void checkCombedPlanarAnalyze_core<uint16_t>(const VideoInfo& vi, int cthresh, bool chroma, int cpuFlags, int metric, PVideoFrame& src, PlanarFrame* cmask);
 
 
-bool TFM::checkCombedPlanar(const VideoInfo& vi, PVideoFrame& src, int n, int match,
+bool TFM::checkCombedPlanar(const VideoInfo& vi, PVideoFrame& src, PVideoFrame& prv, int n, int match,
   int* blockN, int& xblocksi, int* mics, bool ddebug, bool _chroma, int cthresh)
 {
   if (mics[match] != -20)
@@ -262,19 +262,18 @@ bool TFM::checkCombedPlanar(const VideoInfo& vi, PVideoFrame& src, int n, int ma
   const int bits_per_pixel = vi.BitsPerComponent();
   if (vi.ComponentSize() == 1) {
     checkCombedPlanarAnalyze_core<uint8_t>(vi, cthresh, _chroma, cpuFlags, metric, src, cmask);
-    return checkCombedPlanar_core<uint8_t>(src, n, match, blockN, xblocksi, mics, ddebug, bits_per_pixel);
+    return checkCombedPlanar_core<uint8_t>(src, prv, n, match, blockN, xblocksi, mics, ddebug, bits_per_pixel);
   }
   else {
     checkCombedPlanarAnalyze_core<uint16_t>(vi, cthresh, _chroma, cpuFlags, metric, src, cmask);
-    return checkCombedPlanar_core<uint16_t>(src, n, match, blockN, xblocksi, mics, ddebug, bits_per_pixel);
+    return checkCombedPlanar_core<uint16_t>(src, prv, n, match, blockN, xblocksi, mics, ddebug, bits_per_pixel);
   }
 }
 
 template<typename pixel_t>
-bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
+bool TFM::checkCombedPlanar_core(PVideoFrame& src, PVideoFrame& prv, int n, int match,
   int *blockN, int &xblocksi, int *mics, bool ddebug, int bits_per_pixel)
 {
-  (void)src;
   (void)n;
   (void)ddebug;
   (void)bits_per_pixel;
@@ -285,6 +284,8 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
   const uint8_t *cmkp = cmask->GetPtr(0) + cmk_pitch;
   const uint8_t *cmkpp = cmkp - cmk_pitch;
   const uint8_t *cmkpn = cmkp + cmk_pitch;
+  const uint8_t *srcp = src->GetReadPtr() + cmk_pitch;
+  const uint8_t *prvp = prv->GetReadPtr() + cmk_pitch;
   const int Width = cmask->GetWidth(0);
   const int Height = cmask->GetHeight(0);
   const int xblocks = ((Width + xhalf) >> xshift) + 1;
@@ -312,17 +313,28 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
         ++cArray.get()[temp1 + box2 + 1];
         ++cArray.get()[temp2 + box1 + 2];
         ++cArray.get()[temp2 + box2 + 3];
+        if(abs(srcp[x] - prvp[x]) > 25 /*|| 
+          (abs(srcp[x-cmk_pitch] - prvp[x-cmk_pitch]) > 25 ||
+           abs(srcp[x+cmk_pitch] - prvp[x+cmk_pitch]) > 25)*/)
+        {
+          cArray.get()[temp1 + box1 + 0] += 3;
+          cArray.get()[temp1 + box2 + 1] += 3;
+          cArray.get()[temp2 + box1 + 2] += 3;
+          cArray.get()[temp2 + box2 + 3] += 3;
+        }
       }
     }
     cmkpp += cmk_pitch;
     cmkp += cmk_pitch;
+    srcp += cmk_pitch;
+    prvp += cmk_pitch;
     cmkpn += cmk_pitch;
   }
   for (int y = yhalf; y < Heighta; y += yhalf)
   {
     const int temp1 = (y >> yshift)*xblocks4;
     const int temp2 = ((y + yhalf) >> yshift)*xblocks4;
-    if (use_sse2_sum)
+    /*if (use_sse2_sum)
     {
       for (int x = 0; x < Widtha; x += xhalf)
       {
@@ -339,12 +351,14 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
         }
       }
     }
-    else
+    else*/
     {
       for (int x = 0; x < Widtha; x += xhalf)
       {
         const uint8_t *cmkppT = cmkpp;
         const uint8_t *cmkpT = cmkp;
+        const uint8_t *srcpT = srcp;
+        const uint8_t *prvpT = prvp;
         const uint8_t *cmkpnT = cmkpn;
         int sum = 0;
         for (int u = 0; u < yhalf; ++u)
@@ -352,10 +366,19 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
           for (int v = 0; v < xhalf; ++v)
           {
             if (cmkppT[x + v] == 0xFF && cmkpT[x + v] == 0xFF &&
-              cmkpnT[x + v] == 0xFF) ++sum;
+              cmkpnT[x + v] == 0xFF)
+            {
+              ++sum;
+              if(abs(srcpT[x] - prvpT[x]) > 25 /*|| 
+                (abs(srcpT[x-cmk_pitch] - prvpT[x-cmk_pitch]) > 25 ||
+                 abs(srcpT[x+cmk_pitch] - prvpT[x+cmk_pitch]) > 25)*/)
+               sum += 3;
+            }
           }
           cmkppT += cmk_pitch;
           cmkpT += cmk_pitch;
+          srcpT += cmk_pitch;
+          prvpT += cmk_pitch;
           cmkpnT += cmk_pitch;
         }
         if (sum)
@@ -374,14 +397,25 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
     {
       const uint8_t *cmkppT = cmkpp;
       const uint8_t *cmkpT = cmkp;
+      const uint8_t *srcpT = srcp;
+      const uint8_t *prvpT = prvp;
       const uint8_t *cmkpnT = cmkpn;
       int sum = 0;
       for (int u = 0; u < yhalf; ++u)
       {
         if (cmkppT[x] == 0xFF && cmkpT[x] == 0xFF &&
-          cmkpnT[x] == 0xFF) ++sum;
+          cmkpnT[x] == 0xFF)
+        {
+          ++sum;
+          if(abs(srcpT[x] - prvpT[x]) > 25 /*|| 
+            (abs(srcpT[x-cmk_pitch] - prvpT[x-cmk_pitch]) > 25 ||
+             abs(srcpT[x+cmk_pitch] - prvpT[x+cmk_pitch]) > 25)*/)
+              sum += 3;
+        }
         cmkppT += cmk_pitch;
         cmkpT += cmk_pitch;
+        srcpT += cmk_pitch;
+        prvpT += cmk_pitch;
         cmkpnT += cmk_pitch;
       }
       if (sum)
@@ -396,6 +430,8 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
     }
     cmkpp += cmk_pitch*yhalf;
     cmkp += cmk_pitch*yhalf;
+    srcp += cmk_pitch*yhalf;
+    prvp += cmk_pitch*yhalf;
     cmkpn += cmk_pitch*yhalf;
   }
   for (int y = Heighta; y < Height - 1; ++y)
@@ -412,10 +448,21 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
         ++cArray.get()[temp1 + box2 + 1];
         ++cArray.get()[temp2 + box1 + 2];
         ++cArray.get()[temp2 + box2 + 3];
+        if(abs(srcp[x] - prvp[x]) > 25 /*|| 
+          (abs(srcp[x-cmk_pitch] - prvp[x-cmk_pitch]) > 25 ||
+           abs(srcp[x+cmk_pitch] - prvp[x+cmk_pitch]) > 25)*/)
+        {
+          cArray.get()[temp1 + box1 + 0] += 3;
+          cArray.get()[temp1 + box2 + 1] += 3;
+          cArray.get()[temp2 + box1 + 2] += 3;
+          cArray.get()[temp2 + box2 + 3] += 3;
+        }
       }
     }
     cmkpp += cmk_pitch;
     cmkp += cmk_pitch;
+    srcp += cmk_pitch;
+    prvp += cmk_pitch;
     cmkpn += cmk_pitch;
   }
   for (int x = 0; x < arraysize; ++x)
@@ -426,6 +473,17 @@ bool TFM::checkCombedPlanar_core(PVideoFrame &src, int n, int match,
       blockN[match] = x;
     }
   }
+  mics[match] = mics[match]/2; // static combing with 0.5x weight, moving combing with 2x weight.
+
+  // Dynmi
+  static int MI_base = 0;
+  if (MI_base == 0) MI_base = MI;
+  static int MI_filtered = MI_base*16/2; // 16x resolution
+  if(mics[match]*16 < MI_filtered) MI_filtered = (MI_filtered*7 + mics[match]*16)/8; // fast ramp down
+  else if(mics[match] < 2*MI_base) MI_filtered = (MI_filtered*15 + mics[match]*16)/16; // slow ramp up below 250. Above that just keep the value
+  if(MI_filtered < MI_base*16/2) MI = MI_base;
+  else MI = MI_filtered/16 + MI_base/2;
+
   if (mics[match] > MI)
   {
     if (debug && !ddebug)

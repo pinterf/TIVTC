@@ -897,7 +897,7 @@ void check_combing_c_Metric1(const pixel_t* srcp, uint8_t* cmkp, int width, int 
 
   for (int y = 0; y < height; ++y)
   {
-    // Do first and last line
+    //! Do first and last line
     if ((safeint_t)(srcp[0] - srcpp[0]) * (srcp[0] - srcpn[0]) > cthreshsq)
       cmkp[0] = 0xFF;
     if ((safeint_t)(srcp[width - 1] - srcpp[width - 1]) * (srcp[width - 1] - srcpn[width - 1]) > cthreshsq)

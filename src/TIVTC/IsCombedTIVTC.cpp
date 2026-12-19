@@ -36,7 +36,8 @@ AVSValue TFM::ConditionalIsCombedTIVTC(int n, IScriptEnvironment* env)
   int mics[5] = { -20, -20, -20, -20, -20 };
   int blockN[5] = { -20, -20, -20, -20, -20 };
   PVideoFrame frame = child->GetFrame(n, env);
-  return checkCombed(frame, n, vi, 1, blockN, xblocks, mics, false, chroma, cthresh);
+  PVideoFrame prv2 = child->GetFrame(n > 1 ? n - 2 : n, env);
+  return checkCombed(frame, prv2, n, vi, 1, blockN, xblocks, mics, false, chroma, cthresh);
 }
 
 AVSValue __cdecl Create_IsCombedTIVTC(AVSValue args, void* user_data, IScriptEnvironment* env)
@@ -76,13 +77,13 @@ private:
   bool debug, chroma, fill;
   int yhalf, xhalf, yshift, xshift, nfrms, *cArray;
   PlanarFrame *cmask;
-  void fillCombedYUY2(PVideoFrame &src, int &MICount,
+  void fillCombedYUY2(PVideoFrame &src, PVideoFrame& prv, int &MICount,
     int &b_over, int &c_over, IScriptEnvironment *env);
 
-  void fillCombedPlanar(const VideoInfo &vi, PVideoFrame& src, int& MICount, int& b_over, int& c_over, IScriptEnvironment* env);
+  void fillCombedPlanar(const VideoInfo &vi, PVideoFrame& src, PVideoFrame& prv, int& MICount, int& b_over, int& c_over, IScriptEnvironment* env);
 
   template<typename pixel_t>
-  void fillCombedPlanar_core(PVideoFrame &src, int &MICount, int &b_over, int &c_over, int bits_per_pixel, IScriptEnvironment *env);
+  void fillCombedPlanar_core(PVideoFrame &src, PVideoFrame& prv, int &MICount, int &b_over, int &c_over, int bits_per_pixel, IScriptEnvironment *env);
 
 
 public:
@@ -173,11 +174,12 @@ PVideoFrame __stdcall ShowCombedTIVTC::GetFrame(int n, IScriptEnvironment *env)
   if (n < 0) n = 0;
   else if (n > nfrms) n = nfrms;
   PVideoFrame src = child->GetFrame(n, env);
+  PVideoFrame prv = (n > 0) ? child->GetFrame(n-1, env) : child->GetFrame(n, env);
   int MICount, b_over, c_over;
   if (vi.IsPlanar())
-    fillCombedPlanar(vi, src, MICount, b_over, c_over, env);
+    fillCombedPlanar(vi, src, prv, MICount, b_over, c_over, env);
   else
-    fillCombedYUY2(src, MICount, b_over, c_over, env);
+    fillCombedYUY2(src, prv, MICount, b_over, c_over, env);
 
   if (debug)
   {
@@ -207,7 +209,7 @@ PVideoFrame __stdcall ShowCombedTIVTC::GetFrame(int n, IScriptEnvironment *env)
   return src;
 }
 
-void ShowCombedTIVTC::fillCombedYUY2(PVideoFrame &src, int &MICount,
+void ShowCombedTIVTC::fillCombedYUY2(PVideoFrame &src, PVideoFrame& prv, int &MICount,
   int &b_over, int &c_over, IScriptEnvironment *env)
 {
   bool use_sse2 = (cpuFlags & CPUF_SSE2) ? true : false;
@@ -345,7 +347,7 @@ void ShowCombedTIVTC::fillCombedYUY2(PVideoFrame &src, int &MICount,
     srcpn += src_pitch;
     cmkw += cmk_pitch;
     // middle
-    if (use_sse2)
+    /*if (use_sse2)
     {
       if (chroma)
         check_combing_SSE2_Metric1(srcp, cmkw, Width, Height - 2, src_pitch, cmk_pitch, cthreshsq);
@@ -356,7 +358,7 @@ void ShowCombedTIVTC::fillCombedYUY2(PVideoFrame &src, int &MICount,
       srcpn += src_pitch * (Height - 2);
       cmkw += cmk_pitch * (Height - 2);
     }
-    else
+    else*/
     {
       for (int y = 1; y < Height - 1; ++y)
       {
@@ -472,23 +474,23 @@ cjump:
 }
 
 
-void ShowCombedTIVTC::fillCombedPlanar(const VideoInfo& vi, PVideoFrame& src, int& MICount,
+void ShowCombedTIVTC::fillCombedPlanar(const VideoInfo& vi, PVideoFrame& src, PVideoFrame& prv, int& MICount,
   int& b_over, int& c_over, IScriptEnvironment* env)
 {
   const int bits_per_pixel = vi.BitsPerComponent();
   if (vi.ComponentSize() == 1) {
     checkCombedPlanarAnalyze_core<uint8_t>(vi, cthresh, chroma, cpuFlags, metric, src, cmask);
-    fillCombedPlanar_core<uint8_t>(src, MICount, b_over, c_over, bits_per_pixel, env);
+    fillCombedPlanar_core<uint8_t>(src, prv, MICount, b_over, c_over, bits_per_pixel, env);
   }
   else {
     checkCombedPlanarAnalyze_core<uint16_t>(vi, cthresh, chroma, cpuFlags, metric, src, cmask);
-    fillCombedPlanar_core<uint16_t>(src, MICount, b_over, c_over, bits_per_pixel, env);
+    fillCombedPlanar_core<uint16_t>(src, prv, MICount, b_over, c_over, bits_per_pixel, env);
   }
 }
 
 
 template<typename pixel_t>
-void ShowCombedTIVTC::fillCombedPlanar_core(PVideoFrame &src, int &MICount,
+void ShowCombedTIVTC::fillCombedPlanar_core(PVideoFrame &src, PVideoFrame& prv, int &MICount,
   int &b_over, int &c_over, int bits_per_pixel, IScriptEnvironment *env)
 {
 

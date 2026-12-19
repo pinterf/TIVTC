@@ -44,15 +44,18 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
   if (n < 0) n = 0;
   else if (n > nfrms) n = nfrms;
   PVideoFrame prv = child->GetFrame(n > 0 ? n - 1 : 0, env);
+  PVideoFrame prv2 = child->GetFrame(n > 2 ? n - 3 : n, env);
   PVideoFrame src = child->GetFrame(n, env);
   PVideoFrame nxt = child->GetFrame(n < nfrms ? n + 1 : nfrms, env);
-  PVideoFrame prv_d, src_d, nxt_d;
+  PVideoFrame prv_d, prv2_d, src_d, nxt_d;
   if(is_dual) {
     prv_d = dclip->GetFrame(n > 0 ? n - 1 : 0, env);
+    prv2_d = dclip->GetFrame(n > 2 ? n - 3 : n, env);
     src_d = dclip->GetFrame(n, env);
     nxt_d = dclip->GetFrame(n < nfrms ? n + 1 : nfrms, env);
   } else {
     prv_d = prv;
+    prv2_d = prv2;
     src_d = src;
     nxt_d = nxt;
   }
@@ -78,8 +81,29 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
   MI = MI_origSaved;
   getSettingOvr(n); // process overrides
 
-  if (order == -1)
-    order = getOrderAuto(src, n, env);
+  if (order == -1) {
+    // frame property precedence
+    if (has_at_least_v8) {
+      const AVSMap* props = env->getFramePropsRO(src);
+      int err;
+
+      int64_t field_based = env->propGetInt(props, "_FieldBased", 0, &err);
+      if (err) { // prop not present
+        order = child->GetParity(n) ? 1 : 0; // fallback to traditional Avisynth
+        /* VapourSynth port case: strict frame prop dependency
+          env->ThrowError("TFM: Couldn't find the '_FieldBased' frame property. The 'order' parameter must be used.");
+          In Avisynth we have Parity info
+        */
+      }
+      else {
+        /// Pretend it's top field first when it says progressive?
+        order = (field_based == TopFieldFirst || field_based == Progressive);
+      }
+    }
+    else {
+      order = child->GetParity(n) ? 1 : 0; // no frame prop support
+    }
+  }
   if (field == -1) field = order;
   int frstT = field^order ? 2 : 0;
   int scndT = (mode == 2 || mode == 6) ? (field^order ? 3 : 4) : (field^order ? 0 : 2);
@@ -97,7 +121,7 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
       // This must be called only once for dst_d 
       // which is either dclip or the original when no dclip
       // writes blockN, xblocks and mics and cmask PlanarFrame internally
-      if (checkCombed(is_dual ? dst_d : dst, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh))
+      if (checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh))
       {
         if (d2vmatch)
         {
@@ -124,7 +148,7 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
           // - xblocks is output reference parameter used later by writeDisplay
           // - mics[5] array is output parameter filled by checkCombedPlanar_core
           // - updates cmask class variable as well, do we need to duplicate it as well
-          checkCombed(is_dual ? tmp_d : tmp, n, vi, i, blockN, xblocks, mics, true, chroma, cthresh);
+          checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, i, blockN, xblocks, mics, true, chroma, cthresh);
         }
       }
     }
@@ -173,10 +197,6 @@ PVideoFrame __stdcall TFM::GetFrame(int n, IScriptEnvironment* env)
         putHint(vi, dst, fmatch, combed, d2vfilm);
 #endif
     }
-#ifndef DONT_USE_FRAMEPROPS
-    if (has_at_least_v8)
-      setFieldBasedProgressive(dst, env);
-#endif
     lastMatch.frame = n;
     lastMatch.match = fmatch;
     lastMatch.field = field;
@@ -194,15 +214,15 @@ d2vCJump:
     // checkmm changes internal state, so it has to be called only once.
     // We have to pass _d versions as well: prev_d, src_d, nxt_d, dst_d and tmp_d
     if (micmatching > 0)
-      checkmm_dual(fmatch, 1, frstT, dst, dfrm, tmp, tfrm, prv, src, nxt, env, vi, n, blockN, xblocks, mics,
-        dst_d, tmp_d, prv_d, src_d, nxt_d, is_dual);
+      checkmm_dual(fmatch, 1, frstT, dst, dfrm, tmp, tfrm, prv, prv2, src, nxt, env, vi, n, blockN, xblocks, mics,
+        dst_d, tmp_d, prv_d, prv2_d, src_d, nxt_d, is_dual);
     createWeaveFrame_dual(dst, prv, src, nxt, dst_d, prv_d, src_d, nxt_d, fmatch, dfrm, env, vi, is_dual);
-    if (checkCombed(is_dual ? dst_d : dst, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh))
+    if (checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh))
     {
       tcombed = 2;
       if (ubsco) isSC = checkSceneChange(prv_d, src_d, nxt_d, n);
       if (isSC) createWeaveFrame_dual(tmp, prv, src, nxt, tmp_d, prv_d, src_d, nxt_d, scndT, tfrm, env, vi, is_dual);
-      if (isSC && !checkCombed(is_dual ? tmp_d : tmp, n, vi, scndT, blockN, xblocks, mics, false, chroma, cthresh))
+      if (isSC && !checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, scndT, blockN, xblocks, mics, false, chroma, cthresh))
       {
         fmatch = scndT;
         tcombed = 0;
@@ -214,7 +234,7 @@ d2vCJump:
       else
       {
         createWeaveFrame_dual(tmp, prv, src, nxt, tmp_d, prv_d, src_d, nxt_d, thrdT, tfrm, env, vi, is_dual);
-        if (!checkCombed(is_dual ? tmp_d : tmp, n, vi, thrdT, blockN, xblocks, mics, false, chroma, cthresh))
+        if (!checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, thrdT, blockN, xblocks, mics, false, chroma, cthresh))
         {
           fmatch = thrdT;
           tcombed = 0;
@@ -226,7 +246,7 @@ d2vCJump:
         else
         {
           if (isSC) createWeaveFrame_dual(tmp, prv, src, nxt, tmp_d, prv_d, src_d, nxt_d, frthT, tfrm, env, vi, is_dual);
-          if (isSC && !checkCombed(is_dual ? tmp_d : tmp, n, vi, frthT, blockN, xblocks, mics, false, chroma, cthresh))
+          if (isSC && !checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, frthT, blockN, xblocks, mics, false, chroma, cthresh))
           {
             fmatch = frthT;
             tcombed = 0;
@@ -252,9 +272,9 @@ d2vCJump:
     if (!slow) fmatch = compareFields(prv_d, src_d, nxt_d, 1, frstT, nmatch1, nmatch2, mmatch1, mmatch2, vi, n);
     else fmatch = compareFieldsSlow(prv_d, src_d, nxt_d, 1, frstT, nmatch1, nmatch2, mmatch1, mmatch2, vi, n);
     createWeaveFrame_dual(dst, prv, src, nxt, dst_d, prv_d, src_d, nxt_d, 1, dfrm, env, vi, is_dual);
-    combed1 = checkCombed(is_dual ? dst_d : dst, n, vi, 1, blockN, xblocks, mics, false, chroma, cthresh);
+    combed1 = checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, 1, blockN, xblocks, mics, false, chroma, cthresh);
     createWeaveFrame_dual(dst, prv, src, nxt, dst_d, prv_d, src_d, nxt_d, frstT, dfrm, env, vi, is_dual);
-    combed2 = checkCombed(is_dual ? dst_d : dst, n, vi, frstT, blockN, xblocks, mics, false, chroma, cthresh);
+    combed2 = checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, frstT, blockN, xblocks, mics, false, chroma, cthresh);
     if (!combed1 && !combed2)
     {
       createWeaveFrame_dual(dst, prv, src, nxt, dst_d, prv_d, src_d, nxt_d, fmatch, dfrm, env, vi, is_dual);
@@ -288,10 +308,10 @@ d2vCJump:
     else 
       fmatch = compareFieldsSlow(prv_d, src_d, nxt_d, 1, frstT, nmatch1, nmatch2, mmatch1, mmatch2, vi, n);
     if (micmatching > 0)
-      checkmm_dual(fmatch, 1, frstT, dst, dfrm, tmp, tfrm, prv, src, nxt, env, vi, n, blockN, xblocks, mics, 
-        dst_d, tmp_d, prv_d, src_d, nxt_d, is_dual);
+      checkmm_dual(fmatch, 1, frstT, dst, dfrm, tmp, tfrm, prv, prv2, src, nxt, env, vi, n, blockN, xblocks, mics, 
+        dst_d, tmp_d, prv_d, prv2_d, src_d, nxt_d, is_dual);
     createWeaveFrame_dual(dst, prv, src, nxt, dst_d, prv_d, src_d, nxt_d, fmatch, dfrm, env, vi, is_dual);
-    if (mode > 3 || (mode > 0 && checkCombed(is_dual ? dst_d : dst, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh)))
+    if (mode > 3 || (mode > 0 && checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh)))
     {
       if (mode < 4) tcombed = 2;
       if (mode != 2)
@@ -301,8 +321,8 @@ d2vCJump:
         else
           tmatch = compareFieldsSlow(prv_d, src_d, nxt_d, fmatch, scndT, nmatch1, nmatch2, mmatch1, mmatch2, vi, n);
         if (micmatching > 0)
-          checkmm_dual(tmatch, fmatch, scndT, dst, dfrm, tmp, tfrm, prv, src, nxt, env, vi, n, blockN, xblocks, mics, 
-              dst_d, tmp_d, prv_d, src_d, nxt_d, is_dual);
+          checkmm_dual(tmatch, fmatch, scndT, dst, dfrm, tmp, tfrm, prv, prv2, src, nxt, env, vi, n, blockN, xblocks, mics, 
+              dst_d, tmp_d, prv_d, prv2_d, src_d, nxt_d, is_dual);
         createWeaveFrame_dual(dst, prv, src, nxt, dst_d, prv_d, src_d, nxt_d, fmatch, dfrm, env, vi, is_dual);
       }
       else tmatch = scndT;
@@ -316,7 +336,7 @@ d2vCJump:
         else if (mode != 2 || !ubsco || checkSceneChange(prv_d, src_d, nxt_d, n))
         {
           createWeaveFrame_dual(tmp, prv, src, nxt, tmp_d, prv_d, src_d, nxt_d, tmatch, tfrm, env, vi, is_dual);
-          if (!checkCombed(is_dual ? tmp_d : tmp, n, vi, tmatch, blockN, xblocks, mics, false, chroma, cthresh))
+          if (!checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, tmatch, blockN, xblocks, mics, false, chroma, cthresh))
           {
             fmatch = tmatch;
             tcombed = 0;
@@ -327,7 +347,7 @@ d2vCJump:
           }
         }
       }
-      if ((mode == 3 && tcombed == 2) || (mode == 5 && checkCombed(is_dual ? dst_d : dst, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh)))
+      if ((mode == 3 && tcombed == 2) || (mode == 5 && checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh)))
       {
         tcombed = 2;
         if (!ubsco || checkSceneChange(prv_d, src_d, nxt_d, n))
@@ -337,10 +357,10 @@ d2vCJump:
           else 
             tmatch = compareFieldsSlow(prv_d, src_d, nxt_d, 3, 4, nmatch1, nmatch2, mmatch1, mmatch2, vi, n);
           if (micmatching > 0)
-            checkmm_dual(tmatch, 3, 4, dst, dfrm, tmp, tfrm, prv, src, nxt, env, vi, n, blockN, xblocks, mics, 
-              dst_d, tmp_d, prv_d, src_d, nxt_d, is_dual);
+            checkmm_dual(tmatch, 3, 4, dst, dfrm, tmp, tfrm, prv, prv2, src, nxt, env, vi, n, blockN, xblocks, mics, 
+              dst_d, tmp_d, prv_d, prv2_d, src_d, nxt_d, is_dual);
           createWeaveFrame_dual(tmp, prv, src, nxt, tmp_d, prv_d, src_d, nxt_d, tmatch, tfrm, env, vi,is_dual);
-          if (!checkCombed(is_dual ? tmp_d : tmp, n, vi, tmatch, blockN, xblocks, mics, false, chroma, cthresh))
+          if (!checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, tmatch, blockN, xblocks, mics, false, chroma, cthresh))
           {
             fmatch = tmatch;
             tcombed = 0;
@@ -359,7 +379,7 @@ d2vCJump:
     if (combed == -1 && PP > 0) combed = tcombed;
     if (PP > 0 && combed == -1)
     {
-      if (checkCombed(is_dual ? dst_d : dst, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh)) combed = 2;
+      if (checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, fmatch, blockN, xblocks, mics, false, chroma, cthresh)) combed = 2;
       else combed = 0;
     }
     if (dfrm != fmatch)
@@ -373,7 +393,7 @@ d2vCJump:
       if (mics[i] == -20 && (i < 3 || micout > 1 || micmatching > 0))
       {
         createWeaveFrame_dual(tmp, prv, src, nxt, tmp_d, prv_d, src_d, nxt_d, i, tfrm, env, vi, is_dual);
-        checkCombed(is_dual ? tmp_d : tmp, n, vi, i, blockN, xblocks, mics, true, chroma, cthresh);
+        checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, i, blockN, xblocks, mics, true, chroma, cthresh);
       }
     }
     if (micmatching > 0 && mode != 7 && mics[fmatch] > 15 &&
@@ -540,10 +560,6 @@ d2vCJump:
         putHint(vi, dst, fmatch, combed, d2vfilm);
 #endif
   }
-#ifndef DONT_USE_FRAMEPROPS
-  if (has_at_least_v8)
-    setFieldBasedProgressive(dst, env);
-#endif
   lastMatch.frame = n;
   lastMatch.match = fmatch;
   lastMatch.field = field;
@@ -553,11 +569,11 @@ d2vCJump:
 
 void TFM::checkmm_dual(int& cmatch, int m1, int m2,
   PVideoFrame& dst, int& dfrm, PVideoFrame& tmp, int& tfrm,
-  PVideoFrame& prv, PVideoFrame& src, PVideoFrame& nxt, 
+  PVideoFrame& prv, PVideoFrame& prv2, PVideoFrame& src, PVideoFrame& nxt,
   IScriptEnvironment* env, const VideoInfo& vi, int n,
   int* blockN, int& xblocks, int* mics,
   PVideoFrame& dst_d, PVideoFrame& tmp_d,
-  PVideoFrame& prv_d, PVideoFrame& src_d, PVideoFrame& nxt_d,
+  PVideoFrame& prv_d, PVideoFrame& prv2_d, PVideoFrame& src_d, PVideoFrame& nxt_d,
   bool is_dual)
 {
   if (cmatch != m1)
@@ -567,9 +583,9 @@ void TFM::checkmm_dual(int& cmatch, int m1, int m2,
     m2 = tx;
   }
   if (dfrm == m1)
-    checkCombed(is_dual ? dst_d : dst, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
   else if (tfrm == m1)
-    checkCombed(is_dual ? tmp_d : tmp, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh); //! todo fix prv
   else
   {
     if (tfrm != m2)
@@ -578,7 +594,7 @@ void TFM::checkmm_dual(int& cmatch, int m1, int m2,
         tmp, prv, src, nxt, 
         tmp_d, prv_d, src_d, nxt_d,
         m1, tfrm, env, vi, is_dual);
-      checkCombed(is_dual ? tmp_d : tmp, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
     }
     else
     {
@@ -586,15 +602,15 @@ void TFM::checkmm_dual(int& cmatch, int m1, int m2,
         dst, prv, src, nxt, 
         dst_d, prv_d, src_d, nxt_d,
         m1, dfrm, env, vi, is_dual);
-      checkCombed(is_dual ? dst_d : dst, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
     }
   }
   if (mics[m1] < 30)
     return;
   if (dfrm == m2)
-    checkCombed(is_dual ? dst_d : dst, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
   else if (tfrm == m2)
-    checkCombed(is_dual ? tmp_d : tmp, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
   else
   {
     if (tfrm != m1)
@@ -603,7 +619,7 @@ void TFM::checkmm_dual(int& cmatch, int m1, int m2,
         tmp, prv, src, nxt, 
         tmp_d, prv_d, src_d, nxt_d,
         m2, tfrm, env, vi, is_dual);
-      checkCombed(is_dual ? tmp_d : tmp, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(is_dual ? tmp_d : tmp, is_dual ? prv2_d : prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
     }
     else
     {
@@ -611,7 +627,7 @@ void TFM::checkmm_dual(int& cmatch, int m1, int m2,
         dst, prv, src, nxt, 
         dst_d, prv_d, src_d, nxt_d,
         m2, dfrm, env, vi, is_dual);
-      checkCombed(is_dual ? dst_d : dst, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(is_dual ? dst_d : dst, is_dual ? prv2_d : prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
     }
   }
   if ((mics[m2] * 3 < mics[m1] || (mics[m2] * 2 < mics[m1] && mics[m1] > MI)) &&
@@ -629,7 +645,7 @@ void TFM::checkmm_dual(int& cmatch, int m1, int m2,
 }
 
 void TFM::checkmm(int &cmatch, int m1, int m2, PVideoFrame &dst, int &dfrm, PVideoFrame &tmp, int &tfrm,
-  PVideoFrame &prv, PVideoFrame &src, PVideoFrame &nxt, IScriptEnvironment *env, const VideoInfo &vi, int n,
+  PVideoFrame &prv, PVideoFrame &prv2, PVideoFrame &src, PVideoFrame &nxt, IScriptEnvironment *env, const VideoInfo &vi, int n,
   int *blockN, int &xblocks, int *mics)
 {
   if (cmatch != m1)
@@ -639,39 +655,39 @@ void TFM::checkmm(int &cmatch, int m1, int m2, PVideoFrame &dst, int &dfrm, PVid
     m2 = tx;
   }
   if (dfrm == m1)
-    checkCombed(dst, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(dst, prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
   else if (tfrm == m1)
-    checkCombed(tmp, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(tmp, prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
   else
   {
     if (tfrm != m2)
     {
       createWeaveFrame(tmp, prv, src, nxt, m1, tfrm, env, vi);
-      checkCombed(tmp, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(tmp, prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
     }
     else
     {
       createWeaveFrame(dst, prv, src, nxt, m1, dfrm, env, vi);
-      checkCombed(dst, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(dst, prv2, n, vi, m1, blockN, xblocks, mics, false, chroma, cthresh);
     }
   }
   if (mics[m1] < 30)
     return;
   if (dfrm == m2)
-    checkCombed(dst, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(dst, prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
   else if (tfrm == m2)
-    checkCombed(tmp, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+    checkCombed(tmp, prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
   else
   {
     if (tfrm != m1)
     {
       createWeaveFrame(tmp, prv, src, nxt, m2, tfrm, env, vi);
-      checkCombed(tmp, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(tmp, prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
     }
     else
     {
       createWeaveFrame(dst, prv, src, nxt, m2, dfrm, env, vi);
-      checkCombed(dst, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
+      checkCombed(dst, prv2, n, vi, m2, blockN, xblocks, mics, false, chroma, cthresh);
     }
   }
   if ((mics[m2] * 3 < mics[m1] || (mics[m2] * 2 < mics[m1] && mics[m1] > MI)) &&
@@ -926,15 +942,15 @@ void TFM::fileOut(int match, int combed, bool d2vfilm, int n, int MICount, int m
 }
 
 
-bool TFM::checkCombed(PVideoFrame &src, int n, const VideoInfo &vi, int match,
+bool TFM::checkCombed(PVideoFrame &src, PVideoFrame& prv, int n, const VideoInfo &vi, int match,
   int *blockN, int &xblocksi, int *mics, bool ddebug, bool chroma, int cthresh)
 {
   if (vi.IsYUY2()) 
-    return checkCombedYUY2(src, n, match, blockN, xblocksi, mics, ddebug, chroma, cthresh);
+    return checkCombedYUY2(src, prv, n, match, blockN, xblocksi, mics, ddebug, chroma, cthresh);
   else if (vi.IsY())
-    return checkCombedPlanar(vi, src, n, match, blockN, xblocksi, mics, ddebug, false, cthresh);
+    return checkCombedPlanar(vi, src, prv, n, match, blockN, xblocksi, mics, ddebug, false, cthresh);
   else if (vi.IsPlanar())
-    return checkCombedPlanar(vi, src, n, match, blockN, xblocksi, mics, ddebug, chroma, cthresh);
+    return checkCombedPlanar(vi, src, prv, n, match, blockN, xblocksi, mics, ddebug, chroma, cthresh);
   return false;
 }
 
@@ -2794,33 +2810,6 @@ void TFM::createWeaveFrame(PVideoFrame &dst, PVideoFrame &prv, PVideoFrame &src,
   cfrm = match;
 }
 
-// order=-1: field order of frame n. _FieldBased is used only when it gives an order
-// (1: bottom field first, 2: top field first). Progressive (0), missing or other values
-// say nothing about the order: fall back to the clip parity (AssumeTFF/AssumeBFF),
-// like VapourSynth's VFM falls back to its order parameter.
-// (Before v1.0.12 _FieldBased=0 was taken as top field first.)
-int TFM::getOrderAuto(const PVideoFrame& frame, int n, IScriptEnvironment* env) const
-{
-  if (has_at_least_v8 && frame) {
-    int err;
-    const int64_t field_based = env->propGetInt(env->getFramePropsRO(frame), "_FieldBased", 0, &err);
-    if (!err) {
-      if (field_based == TopFieldFirst) return 1;
-      if (field_based == BottomFieldFirst) return 0;
-    }
-  }
-  return child->GetParity(n) ? 1 : 0;
-}
-
-// Field matched output is progressive: do not let the source's field order (_FieldBased 1 or 2)
-// pass through to the next filters (issue #36). Set on every frame, like VapourSynth's VFM;
-// frames still combed are marked by _Combed.
-void TFM::setFieldBasedProgressive(PVideoFrame& dst, IScriptEnvironment* env) const
-{
-  AVSMap* props = env->getFramePropsRW(dst);
-  env->propSetInt(props, "_FieldBased", Progressive, AVSPropAppendMode::PROPAPPENDMODE_REPLACE);
-}
-
 void TFM::putFrameProperties(PVideoFrame& dst, int match, int combed, bool d2vfilm, const int mics[5], IScriptEnvironment* env) const
 {
   AVSMap* props = env->getFramePropsRW(dst);
@@ -3095,8 +3084,28 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
   if (fieldO == -1)
   {
     if (order == -1) {
-      PVideoFrame first_frame = has_at_least_v8 ? child->GetFrame(0, env) : nullptr;
-      fieldO = getOrderAuto(first_frame, 0, env);
+       if(has_at_least_v8) {
+         char error[512] = "TFM: Couldn't fetch the first frame from the input clip to determine the clip's field order. Reason: ";
+         size_t len = strlen(error);
+
+         PVideoFrame first_frame = child->GetFrame(0, env);
+         const AVSMap *props = env->getFramePropsRO(first_frame);
+
+         int err;
+         int64_t field_based = env->propGetInt(props, "_FieldBased", 0, &err);
+         if (err) {
+            fieldO = child->GetParity(0) ? 1 : 0; // fallback to traditional Avisynth
+            /* VS case: strict frame prop dependency
+            env->ThrowError("TFM: Couldn't find the '_FieldBased' frame property. The 'order' parameter must be used.");
+            */
+         }
+         else {
+        /// Pretend it's top field first when it says progressive?
+         fieldO = (field_based == TopFieldFirst || field_based == Progressive);
+          }
+        } else {
+          fieldO = child->GetParity(0) ? 1 : 0; // no frameprop support, old method
+        }
 
     }
     else fieldO = order;
@@ -3135,22 +3144,21 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
   //   dpnn = tbuffer + tpitch * 3    ← starts 3 rows in
   //
   // Each y += 2 iteration advances all five pointers by tpitch.
-  // The loop runs for (Height - 4) / 2 iterations (y = 2, 4, ..., Height-4).
+  // The loop runs for (Height - 4) / 2 iterations (y = 2, 4, ..., Height-4),
+  // so dpnn reaches at most:
   //
-  // BoolRowRing::rotate() prefetches the boolean row for dpnn one iteration
-  // _ahead_ of use (it builds slot 4 from the row the _next_ iteration will see).
-  // On the second-to-last row (y = Height-6), it prefetches the row for the
-  // last iteration (y = Height-4), reading raw tbuffer data at row index
-  // Height/2, i.e. _one element past_ the last valid row (0-based rows 0..Height/2-1).
+  //   tbuffer + tpitch * (3 + (Height - 4) / 2 - 1)
+  //   = tbuffer + tpitch * (Height / 2 - 1 + 1)
+  //   = tbuffer + tpitch * (Height / 2)     [for even Height, 0-based last row]
   //
-  // This prefetch read happens unconditionally, even though the scalar
-  // algorithm's own "if (y != Height - 4)" guard means that row's data is
-  // never actually used for the last iteration (lower2 is forced to 0).
-  // The ring buffer's read-ahead design still does the raw memory read,
-  // so we must allocate Height/2 + 1 rows, not just Height/2.
-  // The extra line prevents access violation (over-read) in BuildBoolRow_u16
-  // on e.g. 1920x1080 high bit depth sources.
-  const int numElements = ((vi.height >> 1) + 1) * tpitchy;
+  // i.e. exactly row index (Height/2 - 1), the last row of the allocation,
+  // because brows.rotate() — which is the only call that reads u8_dpnn — is
+  // skipped on the final iteration via the guard:
+  //
+  //   if (y + 2 < Height - 2) brows.rotate(u8_dpnn, Width);
+  //
+  // Therefore Height/2 rows are sufficient with no extra guard rows needed.
+  const int numElements = (vi.height >> 1) * tpitchy;
   uint8_t* buffer = static_cast<uint8_t*>(_aligned_malloc(numElements * sizeof(uint8_t), ALIGN_BUF));
   tbuffer.reset(buffer);
 
