@@ -928,20 +928,21 @@ void check_combing_c_Metric2(const pixel_t* srcp, uint8_t* cmkp, int width, int 
 
   for (int y = 0; y < height; ++y)
   {
-    // Do first and last line
+    // Edge columns: vertical check only (diagonal neighbors would be out of bounds)
     if ((safeint_t)(srcp[0] - srcpp[0]) * (srcp[0] - srcpn[0]) > cthreshsq)
       cmkp[0] = 0xFF;
-    if ((safeint_t)(srcp[width - 1] - srcpp[width - 1]) * (srcp[width - 1] - srcpn[width - 1]) > cthreshsq)
-      cmkp[width - 1] = 0xFF;
+    const int last = width - increment;
+    if ((safeint_t)(srcp[last] - srcpp[last]) * (srcp[last] - srcpn[last]) > cthreshsq)
+      cmkp[last] = 0xFF;
 
-    for (int x = 1; x < width-1; x += increment)
+    for (int x = increment; x <= width - 1 - increment; x += increment)
     {
       // Vertical combing check
       if ((safeint_t)(srcp[x] - srcpp[x]) * (srcp[x] - srcpn[x]) > cthreshsq)
         cmkp[x] = 0xFF;
 
       // Skip diagonals if vertical lines suspected
-      if((srcp[x] - srcp[x+increment])*(srcp[x] - srcp[x-increment]) > cthreshsq)
+      if((safeint_t)(srcp[x] - srcp[x+increment])*(srcp[x] - srcp[x-increment]) > cthreshsq)
         continue;
 
       // Additional diagonal combing checks

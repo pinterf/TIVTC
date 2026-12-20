@@ -4,6 +4,7 @@
 - FrameDiff, CFrameDiff: greyscale input forced prevf=false instead of chroma=false (v1.0.25 regression)
 - TFM: set _FieldBased=0 (progressive) on output frames, the source's field order no longer passes through (#36)
 - TFM: order=-1 takes the field order from _FieldBased only if it is 1 (BFF) or 2 (TFF); progressive (0) falls back to the clip parity instead of TFF
+- TFM, ShowCombedTIVTC: add metric=2 option - diagonal combing detection (extends metric=1)
 
 **v1.0.32 (20260818)
 - Fix #62: regression in slow > 0: buildDiffMapPlane_Planar

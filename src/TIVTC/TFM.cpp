@@ -3016,8 +3016,8 @@ TFM::TFM(PClip _child, int _order, int _field, int _mode, int _PP, const char* _
     env->ThrowError("TFM:  micmatching must be set to 0, 1, 2, 3, or 4!");
   if (opt < 0 || opt > 4)
     env->ThrowError("TFM:  opt must be set to 0, 1, 2, 3, or 4!");
-  if (metric != 0 && metric != 1)
-    env->ThrowError("TFM:  metric must be set to 0 or 1!");
+  if (metric != 0 && metric != 1 && metric != 2)
+    env->ThrowError("TFM:  metric must be set to 0, 1, or 2!");
   if (scthresh < 0.0 || scthresh > 100.0)
     env->ThrowError("TFM:  scthresh must be between 0.0 and 100.0 (inclusive)!");
   if (dclip)
