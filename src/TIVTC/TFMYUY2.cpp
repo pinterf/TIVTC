@@ -28,7 +28,7 @@
 #include "TCommonASM.h"
 
 
-bool TFM::checkCombedYUY2(PVideoFrame &src, int n, int match,
+bool TFM::checkCombedYUY2(PVideoFrame& src, PVideoFrame& prv, int n, int match,
   int *blockN, int &xblocksi, int *mics, bool ddebug, bool chroma, int cthresh)
 {
   if (mics[match] != -20)

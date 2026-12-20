@@ -52,7 +52,7 @@
 #ifdef VERSION
 #undef VERSION
 #endif
-#define VERSION "v1.0.12"
+#define VERSION "v1.0.10"
 
 template<int planarType>
 void FillCombedPlanarUpdateCmaskByUV(PlanarFrame* cmask);
@@ -195,14 +195,14 @@ private:
   bool getMatchOvr(int n, int &match, int &combed, bool &d2vmatch, bool isSC);
   void getSettingOvr(int n);
   
-  bool checkCombed(PVideoFrame &src, int n, const VideoInfo &vi, int match,
+  bool checkCombed(PVideoFrame &src, PVideoFrame& prv, int n, const VideoInfo &vi, int match,
     int *blockN, int &xblocksi, int *mics, bool ddebug, bool chroma, int cthresh);
-  bool checkCombedPlanar(const VideoInfo &vi, PVideoFrame &src, int n, int match,
+  bool checkCombedPlanar(const VideoInfo &vi, PVideoFrame &src, PVideoFrame& prv, int n, int match,
     int *blockN, int &xblocksi, int *mics, bool ddebug, bool _chroma, int cthresh);
   template<typename pixel_t>
-  bool checkCombedPlanar_core(PVideoFrame& src, int n, int match,
+  bool checkCombedPlanar_core(PVideoFrame& src, PVideoFrame& prv, int n, int match,
     int* blockN, int& xblocksi, int* mics, bool ddebug, int bits_per_pixel);
-  bool checkCombedYUY2(PVideoFrame &src, int n, int match,
+  bool checkCombedYUY2(PVideoFrame &src, PVideoFrame& prv, int n, int match,
     int *blockN, int &xblocksi, int *mics, bool ddebug, bool chroma,int cthresh);
   
   void writeDisplay(PVideoFrame &dst, const VideoInfo &vi_disp, int n, int fmatch, int combed, bool over,
@@ -210,8 +210,6 @@ private:
     PVideoFrame &src, PVideoFrame &nxt, IScriptEnvironment *env);
 
   void putFrameProperties(PVideoFrame& dst, int match, int combed, bool d2vfilm, const int mics[5], IScriptEnvironment* env) const;
-  void setFieldBasedProgressive(PVideoFrame& dst, IScriptEnvironment* env) const;
-  int getOrderAuto(const PVideoFrame& frame, int n, IScriptEnvironment* env) const;
 
   void putHint(const VideoInfo &vi, PVideoFrame& dst, int match, int combed, bool d2vfilm);
   template<typename pixel_t>
@@ -245,15 +243,15 @@ private:
     IScriptEnvironment* env, const VideoInfo& vi, int& fmatch,
     int& combed, int& cfrm, bool is_dual);
   void checkmm(int &cmatch, int m1, int m2, PVideoFrame &dst, int &dfrm, PVideoFrame &tmp, int &tfrm,
-    PVideoFrame &prv, PVideoFrame &src, PVideoFrame &nxt, IScriptEnvironment *env, const VideoInfo &vi, int n,
+    PVideoFrame& prv, PVideoFrame& prv2, PVideoFrame &src, PVideoFrame &nxt, IScriptEnvironment *env, const VideoInfo &vi, int n,
     int *blockN, int &xblocks, int *mics);
   void checkmm_dual(int& cmatch, int m1, int m2,
     PVideoFrame& dst, int& dfrm, PVideoFrame& tmp, int& tfrm,
-    PVideoFrame& prv, PVideoFrame& src, PVideoFrame& nxt,
+    PVideoFrame& prv, PVideoFrame& prv2, PVideoFrame& src, PVideoFrame& nxt,
     IScriptEnvironment* env, const VideoInfo& vi, int n,
     int* blockN, int& xblocks, int* mics,
     PVideoFrame& dst_d, PVideoFrame& tmp_d,
-    PVideoFrame& prv_d, PVideoFrame& src_d, PVideoFrame& nxt_d,
+    PVideoFrame& prv_d, PVideoFrame& prv2_d, PVideoFrame& src_d, PVideoFrame& nxt_d,
     bool is_dual);
 
   // O.K. common parts with TDeint

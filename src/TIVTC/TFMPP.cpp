@@ -89,7 +89,7 @@ PVideoFrame __stdcall TFMPP::GetFrame(int n, IScriptEnvironment *env)
       getHint(vi, nxt, field, combed, hintt);
 #endif
     if (!combed && field != -1 && n != nfrms) use += 2;
-    if (use > 0)
+    if (use >= 0) //!
     {
       dst = has_at_least_v8 ? env->NewVideoFrameP(vi, &src) : env->NewVideoFrame(vi);
       buildMotionMask(prv, src, nxt, mmask, use, vi);
@@ -230,12 +230,42 @@ void TFMPP::buildMotionMask_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame
     
     const int mthresh_scaled = mthresh << (vi.BitsPerComponent() - 8);
 
-    if (use == 1)
+    if (use == 0) // both neighbors are combed
+    {
+      const int scaled_cthresh = 9 << (vi.BitsPerComponent() - 8);
+      const int cthreshsq = scaled_cthresh * scaled_cthresh;
+      {
+        memset(maskw - msk_pitch, 0xFF, msk_pitch*height);
+        for (int y = 1; y < height - 1; ++y)
+        {
+          for (int x = 0; x < width; ++x)
+          {
+            if (!(abs(prvpp[x] - srcpp[x]) > mthresh_scaled || abs(prvp[x] - srcp[x]) > mthresh_scaled ||
+              abs(prvpn[x] - srcpn[x]) > mthresh_scaled) &&
+              ((prvp[x] - prvpp[x]) * (prvp[x] - prvpn[x]) < cthreshsq)) maskw[x] = 0;
+            if (!(abs(nxtpp[x] - srcpp[x]) > mthresh_scaled || abs(nxtp[x] - srcp[x]) > mthresh_scaled ||
+              abs(nxtpn[x] - srcpn[x]) > mthresh_scaled) &&
+              ((nxtp[x] - nxtpp[x]) * (nxtp[x] - nxtpn[x]) < cthreshsq)) maskw[x] = 0;
+          }
+          prvpp += prv_pitch;
+          prvp += prv_pitch;
+          prvpn += prv_pitch;
+          srcpp += src_pitch;
+          srcp += src_pitch;
+          srcpn += src_pitch;
+          nxtpp += nxt_pitch;
+          nxtp += nxt_pitch;
+          nxtpn += nxt_pitch;
+          maskw += msk_pitch;
+        }
+      }
+    }
+    else if (use == 1)
     {
       // fixme: hbd SIMD
-      if (sizeof(pixel_t) == 1 && use_sse2)
-        buildMotionMask1_SSE2((const uint8_t *)srcp, (const uint8_t*)prvp, maskw, src_pitch, prv_pitch, msk_pitch, width, height - 2);
-      else
+      //if (sizeof(pixel_t) == 1 && use_sse2)
+      //  buildMotionMask1_SSE2((const uint8_t *)srcp, (const uint8_t*)prvp, maskw, src_pitch, prv_pitch, msk_pitch, width, height - 2);
+      //else
       {
         memset(maskw - msk_pitch, 0xFF, msk_pitch*height);
         for (int y = 1; y < height - 1; ++y)
@@ -258,9 +288,9 @@ void TFMPP::buildMotionMask_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame
     else if (use == 2)
     {
       // fixme: hbd SIMD
-      if (sizeof(pixel_t) == 1 && use_sse2)
-        buildMotionMask1_SSE2((const uint8_t*)srcp, (const uint8_t*)nxtp, maskw, src_pitch, nxt_pitch, msk_pitch, width, height - 2);
-      else
+      //if (sizeof(pixel_t) == 1 && use_sse2)
+      //  buildMotionMask1_SSE2((const uint8_t*)srcp, (const uint8_t*)nxtp, maskw, src_pitch, nxt_pitch, msk_pitch, width, height - 2);
+      //else
       {
         memset(maskw - msk_pitch, 0xFF, msk_pitch*height);
         for (int y = 1; y < height - 1; ++y)
@@ -284,7 +314,7 @@ void TFMPP::buildMotionMask_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame
     {
       // fixme: hbd SIMD
       // use not 1 or 2
-      if (sizeof(pixel_t) == 1 && use_sse2)
+      /*if (sizeof(pixel_t) == 1 && use_sse2)
       {
         buildMotionMask2_SSE2((const uint8_t*)prvp, (const uint8_t*)srcp, (const uint8_t*)nxtp, maskw, prv_pitch, src_pitch, nxt_pitch, msk_pitch, width, height - 2);
         for (int y = 1; y < height; ++y)
@@ -302,7 +332,7 @@ void TFMPP::buildMotionMask_core(PVideoFrame &prv, PVideoFrame &src, PVideoFrame
           maskw += msk_pitch;
         }
       }
-      else
+      else*/
       {
         memset(maskw - msk_pitch, 0xFF, msk_pitch*height);
         for (int y = 1; y < height - 1; ++y)
