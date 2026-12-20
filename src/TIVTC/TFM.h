@@ -108,7 +108,7 @@ private:
   int micout, micmatching;
   std::string trimIn;
   bool usehints;
-  bool metric;
+  int metric;
   bool batch, ubsco, mmsco;
   int opt;
 

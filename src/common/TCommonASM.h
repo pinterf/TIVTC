@@ -55,6 +55,10 @@ void check_combing_c(const pixel_t* srcp, uint8_t* dstp, int width, int height, 
 template<typename pixel_t, bool YUY2_LumaOnly, typename safeint_t>
 void check_combing_c_Metric1(const pixel_t* srcp, uint8_t* dstp, int width, int height, int src_pitch, int dst_pitch, safeint_t cthreshsq);
 
+// Metric2: C reference implementation only (no optimized SIMD variant yet)
+template<typename pixel_t, bool YUY2_LumaOnly, typename safeint_t>
+void check_combing_c_Metric2(const pixel_t* srcp, uint8_t* dstp, int width, int height, int src_pitch, int dst_pitch, safeint_t cthreshsq);
+
 void check_combing_SSE2(const uint8_t *srcp, uint8_t *dstp,
   int width, int height, int src_pitch, int dst_pitch, int cthresh);
 
