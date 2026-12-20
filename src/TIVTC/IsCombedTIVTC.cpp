@@ -130,8 +130,8 @@ ShowCombedTIVTC::ShowCombedTIVTC(PClip _child, int _cthresh, bool _chroma, int _
     env->ThrowError("ShowCombedTIVTC:  either debug or display output must be enabled!");
   if (opt < 0 || opt > 4)
     env->ThrowError("ShowCombedTIVTC:  opt must be set to either 0, 1, 2, 3, or 4!");
-  if (metric != 0 && metric != 1)
-    env->ThrowError("ShowCombedTIVTC:  metric must be set to 0 or 1!");
+  if (metric != 0 && metric != 1 && metric != 2)
+    env->ThrowError("ShowCombedTIVTC:  metric must be set to 0, 1, or 2!");
   xhalf = blockx >> 1;
   yhalf = blocky >> 1;
   xshift = blockx == 4 ? 2 : blockx == 8 ? 3 : blockx == 16 ? 4 : blockx == 32 ? 5 :
@@ -345,7 +345,19 @@ void ShowCombedTIVTC::fillCombedYUY2(PVideoFrame &src, int &MICount,
     srcpn += src_pitch;
     cmkw += cmk_pitch;
     // middle
-    if (use_sse2)
+    if (metric == 2)
+    {
+      // Metric2: C reference implementation only (no optimized SIMD variant yet)
+      if (chroma)
+        check_combing_c_Metric2<uint8_t, false, int>(srcp, cmkw, Width, Height - 2, src_pitch, cmk_pitch, cthreshsq);
+      else
+        check_combing_c_Metric2<uint8_t, true, int>(srcp, cmkw, Width, Height - 2, src_pitch, cmk_pitch, cthreshsq);
+      srcpp += src_pitch * (Height - 2);
+      srcp += src_pitch * (Height - 2);
+      srcpn += src_pitch * (Height - 2);
+      cmkw += cmk_pitch * (Height - 2);
+    }
+    else if (use_sse2)
     {
       if (chroma)
         check_combing_SSE2_Metric1(srcp, cmkw, Width, Height - 2, src_pitch, cmk_pitch, cthreshsq);

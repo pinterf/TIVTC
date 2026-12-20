@@ -608,7 +608,19 @@ bool TDeinterlace::checkCombedYUY2(PVideoFrame &src, int &MIC, bool chroma, int 
     cmkw += cmk_pitch;
     // Middle Height - 2
     const int lines_to_process = Height - 2;
-    if (use_sse2)
+    if (metric == 2)
+    {
+      // Metric2: C reference implementation only (no optimized SIMD variant yet)
+      if (chroma)
+        check_combing_c_Metric2<uint8_t, false, int>(srcp, cmkw, Width, lines_to_process, src_pitch, cmk_pitch, cthreshsq);
+      else
+        check_combing_c_Metric2<uint8_t, true, int>(srcp, cmkw, Width, lines_to_process, src_pitch, cmk_pitch, cthreshsq);
+      srcpp += src_pitch * lines_to_process;
+      srcp += src_pitch * lines_to_process;
+      srcpn += src_pitch * lines_to_process;
+      cmkw += cmk_pitch * lines_to_process;
+    }
+    else if (use_sse2)
     {
       if (chroma)
         check_combing_SSE2_Metric1(srcp, cmkw, Width, lines_to_process , src_pitch, cmk_pitch, cthreshsq);

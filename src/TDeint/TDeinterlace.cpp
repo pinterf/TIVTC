@@ -340,8 +340,8 @@ TDeinterlace::TDeinterlace(PClip _child, int _mode, int _order, int _field, int 
     env->ThrowError("TDeint:  APType must be set to 0, 1, or 2!");
   if (opt < 0 || opt > 4)
     env->ThrowError("TDeint:  opt must be set to 0, 1, 2, 3, or 4!");
-  if (metric != 0 && metric != 1)
-    env->ThrowError("TDeint:  metric must be set to 0 or 1!");
+  if (metric != 0 && metric != 1 && metric != 2)
+    env->ThrowError("TDeint:  metric must be set to 0, 1, or 2!");
   if (expand < 0)
     env->ThrowError("TDeint:  expand must be greater than or equal to 0!");
   if (slow < 0 || slow > 2)

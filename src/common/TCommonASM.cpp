@@ -913,6 +913,54 @@ template void check_combing_c_Metric1<uint8_t, false, int>(const uint8_t* srcp, 
 template void check_combing_c_Metric1<uint8_t, true, int>(const uint8_t* srcp, uint8_t* cmkp, int width, int height, int src_pitch, int cmk_pitch, int cthreshsq);
 template void check_combing_c_Metric1<uint16_t, false, int64_t>(const uint16_t* srcp, uint8_t* cmkp, int width, int height, int src_pitch, int cmk_pitch, int64_t cthreshsq);
 
+template<typename pixel_t, bool YUY2_LumaOnly, typename safeint_t>
+void check_combing_c_Metric2(const pixel_t* srcp, uint8_t* cmkp, int width, int height, int src_pitch, int cmk_pitch, safeint_t cthreshsq)
+{
+  // cthresh is scaled to actual bit depth
+  const pixel_t* srcpp = srcp - src_pitch;
+  const pixel_t* srcpn = srcp + src_pitch;
+
+  int increment;
+  if constexpr (YUY2_LumaOnly)
+    increment = 2;
+  else
+    increment = 1; // planar, YUY2 luma + chroma
+
+  for (int y = 0; y < height; ++y)
+  {
+    // Edge columns: vertical check only (diagonal neighbors would be out of bounds)
+    if ((safeint_t)(srcp[0] - srcpp[0]) * (srcp[0] - srcpn[0]) > cthreshsq)
+      cmkp[0] = 0xFF;
+    const int last = width - increment;
+    if ((safeint_t)(srcp[last] - srcpp[last]) * (srcp[last] - srcpn[last]) > cthreshsq)
+      cmkp[last] = 0xFF;
+
+    for (int x = increment; x <= width - 1 - increment; x += increment)
+    {
+      // Vertical combing check
+      if ((safeint_t)(srcp[x] - srcpp[x]) * (srcp[x] - srcpn[x]) > cthreshsq)
+        cmkp[x] = 0xFF;
+
+      // Skip diagonals if vertical lines suspected
+      if((safeint_t)(srcp[x] - srcp[x+increment])*(srcp[x] - srcp[x-increment]) > cthreshsq)
+        continue;
+
+      // Additional diagonal combing checks
+      if ((safeint_t)(srcp[x] - srcpp[x+increment]) * (srcp[x] - srcpn[x-increment]) > cthreshsq)
+        cmkp[x] = 0xFF;
+      if ((safeint_t)(srcp[x] - srcpp[x-increment]) * (srcp[x] - srcpn[x+increment]) > cthreshsq)
+        cmkp[x] = 0xFF;
+    }
+    srcpp += src_pitch;
+    srcp += src_pitch;
+    srcpn += src_pitch;
+    cmkp += cmk_pitch;
+  }
+}
+// instantiate
+template void check_combing_c_Metric2<uint8_t, false, int>(const uint8_t* srcp, uint8_t* cmkp, int width, int height, int src_pitch, int cmk_pitch, int cthreshsq);
+template void check_combing_c_Metric2<uint8_t, true, int>(const uint8_t* srcp, uint8_t* cmkp, int width, int height, int src_pitch, int cmk_pitch, int cthreshsq);
+template void check_combing_c_Metric2<uint16_t, false, int64_t>(const uint16_t* srcp, uint8_t* cmkp, int width, int height, int src_pitch, int cmk_pitch, int64_t cthreshsq);
 
 
 template<bool with_luma_mask>

@@ -1267,7 +1267,12 @@ static void do_checkCombedPlanar(PVideoFrame &src, int &MIC, int bits_per_pixel,
       cmkp += cmk_pitch;
       // middle Height - 2
       const int lines_to_process = Height - 2;
-      if (use_sse2)
+      if (metric == 2)
+      {
+        // Metric2: C reference implementation only (no optimized SIMD variant yet)
+        check_combing_c_Metric2<pixel_t, false, safeint_t>(srcp, cmkp, Width, lines_to_process, src_pitch, cmk_pitch, cthreshsq);
+      }
+      else if (use_sse2)
       {
         if constexpr(sizeof(pixel_t) == 1)
           check_combing_SSE2_Metric1(srcp, cmkp, Width, lines_to_process, src_pitch, cmk_pitch, cthreshsq);

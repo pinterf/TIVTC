@@ -123,9 +123,16 @@ PARAMETERS:
             1:  val = (b - c) * (d - c);
                 if (val > cthresh*cthresh) it's combed;
 
+            2:  Same vertical check as metric 1, but additionally checks the diagonal
+                neighbors of c to detect diagonal combing:
+                if ((c - ur) * (c - dl) > cthresh*cthresh) it's combed;
+                if ((c - ul) * (c - dr) > cthresh*cthresh) it's combed;
+                (ur/ul/dr/dl = upper-right/upper-left/lower-right/lower-left neighbors of c)
+
          Metric 0 is what is/showcombedtivtc used previous to v1.2.  Metric 1 is the
          combing metric used in Donald Graft's FieldDeinterlace()/IsCombed() funtions
          in decomb.dll.
+         Metric 2 extends metric 1 with additional diagonal combing detection.
 
          Default:  0  (int)
 

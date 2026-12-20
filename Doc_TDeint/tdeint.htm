@@ -695,11 +695,18 @@ tdeint(order=1, full=false, clip2=orig)
 
 1:  val = (b - c) * (d - c);
     if (val > cthresh*cthresh) it's combed;
+
+2:  Same vertical check as metric 1, but additionally checks the diagonal neighbors
+    of c to detect diagonal combing.  For center pixel c, let ur/ul/dr/dl be its
+    upper-right/upper-left/lower-right/lower-left neighbors.  It's also combed if:
+    (c - ur) * (c - dl) > cthresh*cthresh
+    or (c - ul) * (c - dr) > cthresh*cthresh
 </pre>
     </ul>
     <p>
       Metric 0 is what tdeint always used previous to v1.0 RC7.  Metric 1 is the combing metric
       used in Donald Graft's FieldDeinterlace()/IsCombed() funtions in decomb.dll.
+      Metric 2 extends metric 1 with additional diagonal combing detection.
     </p>
     <p>default -&nbsp;&nbsp;0  (int)</p>
   </ul>

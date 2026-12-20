@@ -196,7 +196,19 @@ bool TFM::checkCombedYUY2(PVideoFrame &src, int n, int match,
     srcpn += src_pitch;
     cmkw += cmk_pitch;
     // middle section
-    if (use_sse2)
+    if (metric == 2)
+    {
+      // Metric2: C reference implementation only (no optimized SIMD variant yet)
+      if (chroma)
+        check_combing_c_Metric2<uint8_t, false, int>(srcp, cmkw, Width, Height - 2, src_pitch, cmk_pitch, cthreshsq);
+      else
+        check_combing_c_Metric2<uint8_t, true, int>(srcp, cmkw, Width, Height - 2, src_pitch, cmk_pitch, cthreshsq);
+      srcpp += src_pitch * (Height - 2);
+      srcp += src_pitch * (Height - 2);
+      srcpn += src_pitch * (Height - 2);
+      cmkw += cmk_pitch * (Height - 2);
+    }
+    else if (use_sse2)
     {
       // height-2: no top, no bottom
       // no "inc" here (chroma: inc=1 lumaonly: inc=2)
